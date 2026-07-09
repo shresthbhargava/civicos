@@ -3,7 +3,10 @@ AI-Powered Civic Intelligence Platform
 
 Know who's accountable. Every civic issue. Every Indian citizen.
 
-**Java 21 · Spring Boot 3.5 · PostgreSQL · React 19 · CI/CD · MIT License**
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-green)
+![React](https://img.shields.io/badge/React-19-blue)
+![Deployed](https://img.shields.io/badge/Render-Deployed-success)
 
 **Live Demo · API Docs · GitLab**
 
@@ -114,6 +117,12 @@ The platform features **The Civic Record**, a newspaper-style frontend that aggr
 
 ## Features
 
+### RTI Draft Generator
+AI-powered RTI application generator using Groq (Llama 3.3 70B).
+Generates 4 context-aware questions, auto-fills PIO details,
+produces legally formatted RTI draft with Section 6(1) compliance.
+
+
 ### Three-Tier Search
 
 Every query passes through three layers before returning "no match":
@@ -123,6 +132,11 @@ Every query passes through three layers before returning "no match":
 | 1 | GIN-indexed keyword match | ~5ms | Exact keyword hits |
 | 2 | pgvector embedding similarity | ~50ms | Semantic matches |
 | 3 | Groq Llama 3.3 70B classification | ~800ms | Fuzzy / out-of-vocabulary |
+
+### Intelligent Incident Search
+- Keyword matching (BM25-style)
+- Semantic search (Ollama embeddings — local dev)
+- LLM fallback (Groq API — production)
 
 ## Complaint Lifecycle
 
@@ -322,6 +336,12 @@ GitLab pipelines run automatically on every push:
 | Backend | Render |
 | Database | Supabase |
 | CI/CD | GitLab |
+
+## Roadmap
+- [ ] User authentication & saved RTI drafts
+- [ ] Cloud embeddings for semantic search in production
+- [ ] WhatsApp bot integration for RTI filing
+- [ ] State-level department data expansion
 
 ## License
 
