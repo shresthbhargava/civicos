@@ -6,9 +6,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -127,6 +133,27 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(ErrorCode.STALE_VERSION.getHttpStatus())
+                .body(ApiResponse.failure(error, getTraceId(), request.getRequestURI()));
+    }
+
+    /** Spring's own refusals keep their status; without this the catch-all below turns them into 500. */
+    @ExceptionHandler({
+            HttpMediaTypeNotSupportedException.class,
+            HttpMediaTypeNotAcceptableException.class,
+            HttpRequestMethodNotSupportedException.class,
+            NoResourceFoundException.class})
+    public ResponseEntity<ApiResponse<Void>> handleRefusedRequest(
+            Exception ex,
+            HttpServletRequest request) {
+
+        HttpStatusCode status = ((ErrorResponse) ex).getStatusCode();
+        ErrorCode code = status.value() == 404 ? ErrorCode.RESOURCE_NOT_FOUND : ErrorCode.BAD_REQUEST;
+        log.warn("Refused request on {}: {}", request.getRequestURI(), status.value());
+
+        ApiResponse.ApiError error = new ApiResponse.ApiError(code.getCode(), code.getDefaultMessage(), null);
+
+        return ResponseEntity
+                .status(status)
                 .body(ApiResponse.failure(error, getTraceId(), request.getRequestURI()));
     }
 
