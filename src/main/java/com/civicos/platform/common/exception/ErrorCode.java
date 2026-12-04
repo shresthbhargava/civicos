@@ -19,6 +19,8 @@ public enum ErrorCode {
 
     // Domain - Report
     REPORT_NOT_FOUND("REPORT_NOT_FOUND", "Report not found", HttpStatus.NOT_FOUND),
+    OUTSIDE_SERVICE_AREA("OUTSIDE_SERVICE_AREA", "This location is outside the demonstration wards.",
+            HttpStatus.BAD_REQUEST),
     INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION", "Invalid status transition", HttpStatus.BAD_REQUEST),
     STALE_VERSION("STALE_VERSION", "This report has changed since you opened it", HttpStatus.CONFLICT),
 

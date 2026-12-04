@@ -7,6 +7,7 @@ import com.civicos.platform.domain.report.application.CreateReportRequest;
 import com.civicos.platform.domain.report.application.ReportDetail;
 import com.civicos.platform.domain.report.application.ReportPage;
 import com.civicos.platform.domain.report.application.ReportService;
+import com.civicos.platform.domain.report.application.WardView;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,11 @@ public class ReportController {
     @GetMapping("/report-categories")
     public ApiResponse<List<CategoryOption>> categories(HttpServletRequest request) {
         return ApiResponse.success(reportService.categories(), request);
+    }
+
+    @GetMapping("/wards")
+    public ApiResponse<List<WardView>> wards(HttpServletRequest request) {
+        return ApiResponse.success(reportService.wards(), request);
     }
 
     @PostMapping("/reports")

@@ -3,6 +3,7 @@ package com.civicos.platform.domain.report.application;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import com.civicos.platform.domain.account.application.AuthUser;
+import com.civicos.platform.domain.department.domain.DepartmentRepository;
 import com.civicos.platform.domain.report.domain.Report;
 import com.civicos.platform.domain.report.domain.ReportCategoryRepository;
 import com.civicos.platform.domain.report.domain.ReportEvent;
@@ -39,6 +40,8 @@ public class ReportService {
     private final ReportCategoryRepository categories;
     private final TrackingIdGenerator trackingIds;
     private final ReportViews views;
+    private final WardRouter router;
+    private final DepartmentRepository departments;
     private final TransactionTemplate transaction;
 
     /** @param created false when the same submission had already been accepted */
@@ -71,6 +74,10 @@ public class ReportService {
         }
     }
 
+    public List<WardView> wards() {
+        return router.wards();
+    }
+
     @Transactional(readOnly = true)
     public ReportPage mine(AuthUser citizen, int page, int size) {
         PageRequest request = Paging.of(page, size);
@@ -101,7 +108,15 @@ public class ReportService {
     }
 
     private String insert(Report draft, UUID idempotencyKey, AuthUser citizen) {
+        // Nothing is guessed: a point outside every ward is refused
+        Route route = router.route(draft.getLatitude(), draft.getLongitude(), draft.getCategoryCode())
+                .orElseThrow(() -> new CivicOSException(ErrorCode.OUTSIDE_SERVICE_AREA));
+
         Report report = new Report();
+        // Kept on the report, so later rule changes do not rewrite where it went
+        report.setWardCode(route.wardCode());
+        report.setDepartmentId(route.departmentId());
+        report.setSuggestedOfficerId(route.suggestedOfficerId());
         report.setTrackingId(trackingIds.next());
         report.setReporterId(citizen.id());
         report.setIdempotencyKey(idempotencyKey);
@@ -121,8 +136,23 @@ public class ReportService {
                 .citizenVisible(true)
                 .createdAt(report.getCreatedAt())
                 .build());
+        if (route.departmentId() != null) {
+            recordRouting(report, route);
+        }
         log.info("Report filed: {} category={}", report.getTrackingId(), report.getCategoryCode());
         return report.getTrackingId();
+    }
+
+    private void recordRouting(Report report, Route route) {
+        String department = departments.findById(route.departmentId()).orElseThrow().getName();
+        events.save(ReportEvent.builder()
+                .reportId(report.getId())
+                .type(ReportEventType.ROUTED)
+                .toStatus(ReportStatus.SUBMITTED)
+                .note("Sent to " + department + " (" + route.wardName() + ")")
+                .citizenVisible(true)
+                .createdAt(report.getCreatedAt())
+                .build());
     }
 
     private Report validated(CreateReportRequest request) {

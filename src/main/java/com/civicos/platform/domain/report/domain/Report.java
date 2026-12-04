@@ -47,6 +47,14 @@ public class Report {
     @Column(name = "assigned_officer_id")
     private Long assignedOfficerId;
 
+    /** The ward the point fell in when filed. Null for reports filed before wards existed. */
+    @Column(name = "ward_code", length = 20, updatable = false)
+    private String wardCode;
+
+    /** Offered to staff when assigning. Nobody is assigned until a person does it. */
+    @Column(name = "suggested_officer_id")
+    private Long suggestedOfficerId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ReportStatus status = ReportStatus.SUBMITTED;

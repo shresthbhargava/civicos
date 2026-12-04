@@ -12,5 +12,6 @@ public record ReportDetail(
         String handlerLabel,
         String assignedOfficerName,
         Long assignedOfficerId,
+        Long suggestedOfficerId,
         List<ReportEventView> history) {
 }
