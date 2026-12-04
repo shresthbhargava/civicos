@@ -9,6 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -78,6 +81,27 @@ public class GlobalExceptionHandler {
         ApiResponse.ApiError error = new ApiResponse.ApiError(
                 ErrorCode.BAD_REQUEST.getCode(),
                 "Request body is missing or malformed",
+                null
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.failure(error, getTraceId(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler({
+            MissingRequestHeaderException.class,
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBadParameter(
+            Exception ex,
+            HttpServletRequest request) {
+
+        log.warn("Missing or invalid parameter on {}", request.getRequestURI());
+
+        ApiResponse.ApiError error = new ApiResponse.ApiError(
+                ErrorCode.BAD_REQUEST.getCode(),
+                "A required parameter is missing or invalid",
                 null
         );
 

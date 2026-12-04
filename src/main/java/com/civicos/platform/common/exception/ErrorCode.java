@@ -17,6 +17,9 @@ public enum ErrorCode {
     EMAIL_ALREADY_REGISTERED("EMAIL_ALREADY_REGISTERED", "An account with this email already exists", HttpStatus.CONFLICT),
     INVALID_CREDENTIALS("INVALID_CREDENTIALS", "Invalid email or password", HttpStatus.UNAUTHORIZED),
 
+    // Domain - Report
+    REPORT_NOT_FOUND("REPORT_NOT_FOUND", "Report not found", HttpStatus.NOT_FOUND),
+
     // Domain - Incident
     INCIDENT_NOT_FOUND("INCIDENT_NOT_FOUND", "Incident not found", HttpStatus.NOT_FOUND),
 
