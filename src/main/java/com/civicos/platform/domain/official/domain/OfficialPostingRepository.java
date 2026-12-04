@@ -13,8 +13,9 @@ public interface OfficialPostingRepository extends JpaRepository<OfficialPosting
 
     @Query("""
         SELECT op FROM OfficialPosting op
-        JOIN FETCH op.official
+        JOIN FETCH op.official o
         WHERE op.department.id = :departmentId
+        AND o.verified = TRUE
         AND op.startDate <= :asOfDate
         AND (op.endDate IS NULL OR op.endDate >= :asOfDate)
         ORDER BY op.startDate DESC
@@ -24,7 +25,14 @@ public interface OfficialPostingRepository extends JpaRepository<OfficialPosting
             @Param("asOfDate") LocalDate asOfDate
     );
 
-    List<OfficialPosting> findByDepartment_IdOrderByStartDateDesc(Long departmentId);
+    @Query("""
+        SELECT op FROM OfficialPosting op
+        JOIN FETCH op.official o
+        WHERE op.department.id = :departmentId
+        AND o.verified = TRUE
+        ORDER BY op.startDate DESC
+        """)
+    List<OfficialPosting> findPostingHistory(@Param("departmentId") Long departmentId);
 
     default List<OfficialPosting> findCurrentPostings(Long departmentId) {
         return findActivePostings(departmentId, LocalDate.now());
