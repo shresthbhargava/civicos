@@ -97,6 +97,7 @@ civicos:
     login: 10
     register: 5
     rti: 5
+    report: 5
 
 logging:
   level:
