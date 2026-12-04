@@ -4,6 +4,7 @@ import com.civicos.platform.common.response.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -107,6 +108,25 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.failure(error, getTraceId(), request.getRequestURI()));
+    }
+
+    /** Two people changed the same record at once; the later one loses and nothing of theirs is kept. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Void>> handleStaleVersion(
+            OptimisticLockingFailureException ex,
+            HttpServletRequest request) {
+
+        log.warn("Concurrent change on {}", request.getRequestURI());
+
+        ApiResponse.ApiError error = new ApiResponse.ApiError(
+                ErrorCode.STALE_VERSION.getCode(),
+                ErrorCode.STALE_VERSION.getDefaultMessage(),
+                null
+        );
+
+        return ResponseEntity
+                .status(ErrorCode.STALE_VERSION.getHttpStatus())
                 .body(ApiResponse.failure(error, getTraceId(), request.getRequestURI()));
     }
 
