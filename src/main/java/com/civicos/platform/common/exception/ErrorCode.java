@@ -24,6 +24,8 @@ public enum ErrorCode {
     INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION", "Invalid status transition", HttpStatus.BAD_REQUEST),
     STALE_VERSION("STALE_VERSION", "This report has changed since you opened it", HttpStatus.CONFLICT),
 
+    FILE_TOO_LARGE("FILE_TOO_LARGE", "A photo can be at most 5 MB", HttpStatus.PAYLOAD_TOO_LARGE),
+
     // Domain - Incident
     INCIDENT_NOT_FOUND("INCIDENT_NOT_FOUND", "Incident not found", HttpStatus.NOT_FOUND),
 
