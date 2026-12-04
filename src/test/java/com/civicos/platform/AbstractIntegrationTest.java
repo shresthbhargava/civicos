@@ -9,6 +9,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import com.civicos.platform.common.kafka.SearchEventProducer;
+import com.civicos.platform.domain.account.application.AccountService;
+import com.civicos.platform.domain.account.application.LoginRequest;
+import com.civicos.platform.domain.account.domain.Role;
+
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -45,4 +51,15 @@ public abstract class AbstractIntegrationTest {
 
     @MockitoBean
     private SearchEventProducer searchEventProducer;
+
+    @Autowired
+    private AccountService accountService;
+
+    /** Creates a new user with the given role and returns a signed-in bearer token. */
+    protected String tokenFor(Role role) {
+        String email = role.name().toLowerCase() + "-" + UUID.randomUUID() + "@x.test";
+        String password = "test-only-passphrase";
+        accountService.create(email, password, "Test " + role.name(), role, null);
+        return accountService.login(new LoginRequest(email, password)).token();
+    }
 }

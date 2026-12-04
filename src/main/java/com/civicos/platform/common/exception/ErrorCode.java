@@ -9,6 +9,8 @@ public enum ErrorCode {
     VALIDATION_FAILED("VALIDATION_FAILED", "Request validation failed", HttpStatus.BAD_REQUEST),
     RESOURCE_NOT_FOUND("RESOURCE_NOT_FOUND", "The requested resource was not found", HttpStatus.NOT_FOUND),
     BAD_REQUEST("BAD_REQUEST", "Invalid request", HttpStatus.BAD_REQUEST),
+    UNAUTHENTICATED("UNAUTHENTICATED", "Sign in is required", HttpStatus.UNAUTHORIZED),
+    FORBIDDEN("FORBIDDEN", "You do not have access to this resource", HttpStatus.FORBIDDEN),
 
     // Domain - Account
     EMAIL_ALREADY_REGISTERED("EMAIL_ALREADY_REGISTERED", "An account with this email already exists", HttpStatus.CONFLICT),
@@ -20,11 +22,7 @@ public enum ErrorCode {
 
     // Domain - Department
     DEPARTMENT_NOT_FOUND("DEPARTMENT_NOT_FOUND", "Department not found", HttpStatus.NOT_FOUND),
-    DEPARTMENT_ALREADY_EXISTS("DEPARTMENT_ALREADY_EXISTS", "Department already exists", HttpStatus.CONFLICT),
-
-    //Domain-Complaint
-    COMPLAINT_NOT_FOUND("COMPLAINT_NOT_FOUND","Complaint not found",HttpStatus.NOT_FOUND),
-    INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION","Invalid status transition",HttpStatus.BAD_REQUEST);
+    DEPARTMENT_ALREADY_EXISTS("DEPARTMENT_ALREADY_EXISTS", "Department already exists", HttpStatus.CONFLICT);
 
 
     private final String code;
