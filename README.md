@@ -305,9 +305,21 @@ Tests use Testcontainers, so Docker must be running.
 | Backend | Render |
 | Database | Supabase |
 
+### Before merging to `main`
+
+A push to `main` deploys, so check the hosted database **first**. It must offer both the `postgis` and `vector` extensions and let the app's user create them: the backend runs `CREATE EXTENSION postgis` at startup and will not start otherwise. In the database's SQL editor:
+
+```sql
+SELECT name FROM pg_available_extensions WHERE name IN ('postgis', 'vector');
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
+Both names should be listed and the second statement should succeed. On a host that installs extensions into a separate schema (Supabase often uses `extensions`), also confirm that schema is on the app user's `search_path`. None of this has been tried against a hosted database. Deploy the backend before the frontend.
+
+Locally, after the image's Dockerfile changes, rebuild with `docker compose up -d --build`.
+
 ### After deploying
 
-0. **Before deploying**, make sure the hosted database offers both the `postgis` and `vector` extensions and that its user may create them. The backend runs `CREATE EXTENSION postgis` at startup and will not start otherwise. This has not been tried against a hosted database.
 1. Set `CIVICOS_CORS_ALLOWED_ORIGINS` on the backend to the site's address, and `VITE_API_BASE` on the frontend to the backend's address. `VITE_API_BASE` is read at build time, so rebuild the frontend after changing it.
 2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) and, for a demo officer, `CIVICOS_DEMO_OFFICER_PASSWORD`. Public registration refuses `@demo.civicos.test` addresses.
 3. Force-regenerate today's news edition as admin, so the front page is not one built before this release. With no stored articles nothing is regenerated, even though the call reports success, so fetch first:
