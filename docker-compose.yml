@@ -2,7 +2,8 @@
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    # pgvector plus PostGIS
+    build: ./docker/postgres
     container_name: civicos-postgres
     environment:
       POSTGRES_DB: civicos
