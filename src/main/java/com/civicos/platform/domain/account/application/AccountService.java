@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
 @Service
 public class AccountService {
 
+    private static final String DEMO_DOMAIN = "@demo.civicos.test";
     private static final int MAX_EMAIL_LENGTH = 255;
     private static final int MAX_DISPLAY_NAME_LENGTH = 100;
     private static final int MIN_PASSWORD_LENGTH = 10;
@@ -66,6 +67,7 @@ public class AccountService {
     }
 
     public UserResponse register(RegisterRequest request) {
+        refuseDemoAddress(request.email());
         return create(request.email(), request.password(), request.displayName(), Role.CITIZEN, null);
     }
 
@@ -73,6 +75,7 @@ public class AccountService {
     public UserResponse createOfficer(CreateOfficerRequest request) {
         Department department = departmentRepository.findByCode(validDepartmentCode(request.departmentCode()))
                 .orElseThrow(() -> new CivicOSException(ErrorCode.DEPARTMENT_NOT_FOUND));
+        refuseDemoAddress(request.email());
         return create(request.email(), request.password(), request.displayName(), Role.OFFICER, department.getId());
     }
 
@@ -154,6 +157,13 @@ public class AccountService {
             return Optional.empty();
         }
         return authTokenRepository.findByTokenHash(sha256Hex(rawToken));
+    }
+
+    // Reserved for the seeded demo accounts, so nobody can claim one first
+    private static void refuseDemoAddress(String email) {
+        if (email != null && normaliseEmail(email).endsWith(DEMO_DOMAIN)) {
+            throw invalid("That email domain is reserved");
+        }
     }
 
     private static String normaliseEmail(String email) {

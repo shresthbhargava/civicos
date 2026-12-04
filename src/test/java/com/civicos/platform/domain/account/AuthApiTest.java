@@ -254,4 +254,16 @@ class AuthApiTest extends AbstractIntegrationTest {
             throw new IllegalStateException(e);
         }
     }
+
+    @Test
+    void register_demoDomain_isRefused(@org.springframework.beans.factory.annotation.Autowired
+                                       org.springframework.test.web.reactive.server.WebTestClient demoClient) {
+        for (String email : new String[]{"officer@demo.civicos.test", " Someone@DEMO.CivicOS.test "}) {
+            demoClient.post().uri("/api/v1/auth/register")
+                    .bodyValue(java.util.Map.of("email", email, "password", "test-only-passphrase",
+                            "displayName", "Someone"))
+                    .exchange()
+                    .expectStatus().isBadRequest();
+        }
+    }
 }

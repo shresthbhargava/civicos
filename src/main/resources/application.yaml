@@ -92,6 +92,8 @@ civicos:
   demo:
     # The demo admin is created only when this is set
     admin-password: ${CIVICOS_DEMO_ADMIN_PASSWORD:}
+    # Likewise for the demo officer, who works in the demo roads department
+    officer-password: ${CIVICOS_DEMO_OFFICER_PASSWORD:}
   rate-limit:
     # Requests per client address per minute
     login: 10
