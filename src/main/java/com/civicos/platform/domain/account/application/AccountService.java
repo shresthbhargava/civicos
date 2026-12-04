@@ -7,6 +7,8 @@ import com.civicos.platform.domain.account.domain.AuthTokenRepository;
 import com.civicos.platform.domain.account.domain.Role;
 import com.civicos.platform.domain.account.domain.User;
 import com.civicos.platform.domain.account.domain.UserRepository;
+import com.civicos.platform.domain.department.domain.Department;
+import com.civicos.platform.domain.department.domain.DepartmentRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,6 +45,7 @@ public class AccountService {
 
     private final UserRepository userRepository;
     private final AuthTokenRepository authTokenRepository;
+    private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final Duration tokenTtl;
     private final SecureRandom secureRandom = new SecureRandom();
@@ -51,10 +54,12 @@ public class AccountService {
 
     public AccountService(UserRepository userRepository,
                           AuthTokenRepository authTokenRepository,
+                          DepartmentRepository departmentRepository,
                           PasswordEncoder passwordEncoder,
                           @Value("${civicos.auth.token-ttl:PT12H}") Duration tokenTtl) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
+        this.departmentRepository = departmentRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenTtl = tokenTtl;
         this.unknownUserHash = passwordEncoder.encode("unknown-user");
@@ -62,6 +67,13 @@ public class AccountService {
 
     public UserResponse register(RegisterRequest request) {
         return create(request.email(), request.password(), request.displayName(), Role.CITIZEN, null);
+    }
+
+    // Deliberately not transactional, like create, so a duplicate email stays a 409
+    public UserResponse createOfficer(CreateOfficerRequest request) {
+        Department department = departmentRepository.findByCode(validDepartmentCode(request.departmentCode()))
+                .orElseThrow(() -> new CivicOSException(ErrorCode.DEPARTMENT_NOT_FOUND));
+        return create(request.email(), request.password(), request.displayName(), Role.OFFICER, department.getId());
     }
 
     public UserResponse create(String email, String password, String displayName, Role role, Long departmentId) {
@@ -163,6 +175,14 @@ public class AccountService {
             throw invalid("Display name is required and must be at most " + MAX_DISPLAY_NAME_LENGTH + " characters");
         }
         return name;
+    }
+
+    private static String validDepartmentCode(String departmentCode) {
+        if (departmentCode == null || departmentCode.isBlank()
+                || departmentCode.chars().anyMatch(Character::isISOControl)) {
+            throw invalid("A department code is required");
+        }
+        return departmentCode.strip();
     }
 
     private static String validPassword(String password) {

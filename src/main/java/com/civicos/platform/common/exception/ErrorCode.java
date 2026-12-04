@@ -11,6 +11,7 @@ public enum ErrorCode {
     BAD_REQUEST("BAD_REQUEST", "Invalid request", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED("UNAUTHENTICATED", "Sign in is required", HttpStatus.UNAUTHORIZED),
     FORBIDDEN("FORBIDDEN", "You do not have access to this resource", HttpStatus.FORBIDDEN),
+    RATE_LIMITED("RATE_LIMITED", "Too many requests. Try again in a minute.", HttpStatus.TOO_MANY_REQUESTS),
 
     // Domain - Account
     EMAIL_ALREADY_REGISTERED("EMAIL_ALREADY_REGISTERED", "An account with this email already exists", HttpStatus.CONFLICT),

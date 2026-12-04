@@ -15,6 +15,12 @@ spring:
 ollama:
   url: http://localhost:1
 
+civicos:
+  rate-limit:
+    login: 1000
+    register: 1000
+    rti: 1000
+
 logging:
   level:
     com.civicos: DEBUG
