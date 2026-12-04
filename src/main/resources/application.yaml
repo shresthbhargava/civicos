@@ -80,6 +80,10 @@ info:
     description: AI-powered civic intelligence and public transparency platform
     version: 0.1.0
 
+civicos:
+  auth:
+    token-ttl: PT12H
+
 logging:
   level:
     org.apache.kafka: WARN

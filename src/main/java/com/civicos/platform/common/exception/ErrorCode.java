@@ -10,6 +10,10 @@ public enum ErrorCode {
     RESOURCE_NOT_FOUND("RESOURCE_NOT_FOUND", "The requested resource was not found", HttpStatus.NOT_FOUND),
     BAD_REQUEST("BAD_REQUEST", "Invalid request", HttpStatus.BAD_REQUEST),
 
+    // Domain - Account
+    EMAIL_ALREADY_REGISTERED("EMAIL_ALREADY_REGISTERED", "An account with this email already exists", HttpStatus.CONFLICT),
+    INVALID_CREDENTIALS("INVALID_CREDENTIALS", "Invalid email or password", HttpStatus.UNAUTHORIZED),
+
     // Domain - Incident
     INCIDENT_NOT_FOUND("INCIDENT_NOT_FOUND", "Incident not found", HttpStatus.NOT_FOUND),
 
