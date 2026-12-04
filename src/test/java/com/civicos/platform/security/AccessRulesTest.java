@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,6 +80,22 @@ class AccessRulesTest extends AbstractIntegrationTest {
         }
 
         call(HttpMethod.DELETE, "/api/v1/admin/cache", tokenFor(Role.ADMIN)).expectStatus().isOk();
+    }
+
+    @Test
+    void healthDetails_onlyForAdmins() {
+        for (String token : Arrays.asList(null, tokenFor(Role.CITIZEN), tokenFor(Role.OFFICER))) {
+            call(HttpMethod.GET, "/actuator/health", token)
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.status").isEqualTo("UP")
+                    .jsonPath("$.components").doesNotExist();
+        }
+
+        call(HttpMethod.GET, "/actuator/health", tokenFor(Role.ADMIN))
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.components.db.status").isEqualTo("UP");
     }
 
     @Test
