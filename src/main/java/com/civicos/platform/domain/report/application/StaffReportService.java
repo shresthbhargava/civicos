@@ -3,6 +3,7 @@ package com.civicos.platform.domain.report.application;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import com.civicos.platform.domain.account.application.AuthUser;
+import com.civicos.platform.domain.account.domain.OfficerWards;
 import com.civicos.platform.domain.account.domain.Role;
 import com.civicos.platform.domain.account.domain.User;
 import com.civicos.platform.domain.account.domain.UserRepository;
@@ -29,6 +30,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Staff actions. Each one changes the report and appends its history line in the same
@@ -47,19 +49,25 @@ public class StaffReportService {
     private final ReportViews views;
     private final UserRepository users;
     private final DepartmentRepository departments;
+    private final OfficerWards officerWards;
+    private final WardRouter router;
 
     @Transactional(readOnly = true)
     public ReportPage queue(AuthUser staff, String status, boolean unrouted, int page, int size) {
         PageRequest request = Paging.of(page, size);
         ReportStatus wanted = status == null ? null : parseStatus(status);
         // An officer sees one department only, and unrouted reports belong to none
-        if (staff.role() == Role.OFFICER && (staff.departmentId() == null || unrouted)) {
+        Set<String> wards = staff.role() == Role.OFFICER ? officerWards.of(staff.id()) : Set.of();
+        if (staff.role() == Role.OFFICER && (staff.departmentId() == null || wards.isEmpty() || unrouted)) {
             return views.page(Page.empty(request));
         }
         Specification<Report> filter = (report, query, builder) -> {
             List<Predicate> all = new ArrayList<>();
             if (staff.role() == Role.OFFICER) {
                 all.add(builder.equal(report.get("departmentId"), staff.departmentId()));
+                all.add(builder.or(
+                        builder.isNull(report.get("wardCode")),
+                        report.get("wardCode").in(wards)));
             }
             if (wanted != null) {
                 all.add(builder.equal(report.get("status"), wanted));
@@ -120,6 +128,7 @@ public class StaffReportService {
             throw invalid("The report is already with that department");
         }
         report.setDepartmentId(department.getId());
+        report.setSuggestedOfficerId(router.suggestedOfficer(department.getId(), report.getWardCode()));
         record(report, admin, ReportEventType.DEPARTMENT_SET, report.getStatus(), null,
                 "Sent to " + department.getName(), true);
         return saved(report, admin);
@@ -141,10 +150,12 @@ public class StaffReportService {
         return saved(report, admin);
     }
 
+    /** @param wardCode when given, only officers covering that ward */
     @Transactional(readOnly = true)
-    public List<OfficerOption> officers(String departmentCode) {
+    public List<OfficerOption> officers(String departmentCode, String wardCode) {
         return users.findByRoleAndDepartmentIdOrderByDisplayName(Role.OFFICER, department(departmentCode).getId())
                 .stream()
+                .filter(officer -> wardCode == null || officerWards.of(officer.getId()).contains(wardCode))
                 .map(officer -> new OfficerOption(officer.getId(), officer.getDisplayName()))
                 .toList();
     }
@@ -173,7 +184,8 @@ public class StaffReportService {
         return users.findById(officerId)
                 .filter(user -> user.getRole() == Role.OFFICER)
                 .filter(user -> Objects.equals(user.getDepartmentId(), report.getDepartmentId()))
-                .orElseThrow(() -> invalid("That officer does not belong to the report's department"));
+                .filter(user -> ReportService.covers(officerWards.of(user.getId()), report))
+                .orElseThrow(() -> invalid("That officer does not cover the report's department and ward"));
     }
 
     private Department department(String code) {

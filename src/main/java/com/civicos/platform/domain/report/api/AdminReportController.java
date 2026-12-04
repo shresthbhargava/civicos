@@ -40,8 +40,9 @@ public class AdminReportController {
     @GetMapping("/officers")
     public ApiResponse<List<OfficerOption>> officers(
             @RequestParam String departmentCode,
+            @RequestParam(required = false) String wardCode,
             HttpServletRequest request) {
-        return ApiResponse.success(staffReportService.officers(departmentCode), request);
+        return ApiResponse.success(staffReportService.officers(departmentCode, wardCode), request);
     }
 
     @GetMapping("/demo-departments")
