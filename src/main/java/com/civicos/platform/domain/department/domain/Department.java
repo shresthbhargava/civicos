@@ -52,6 +52,10 @@ public class Department {
     @Column(name = "contact_email")
     private String contactEmail;
 
+    /** A made-up department used by the reporting demonstration. */
+    @Column(name = "is_demo", nullable = false)
+    private boolean demo;
+
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 

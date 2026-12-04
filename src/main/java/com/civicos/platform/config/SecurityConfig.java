@@ -90,6 +90,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/reports/*").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/news/fetch", "/api/v1/news/edition/generate")
                         .hasRole(Role.ADMIN.name())
+                        .requestMatchers("/api/v1/staff/**").hasAnyRole(Role.OFFICER.name(), Role.ADMIN.name())
                         .requestMatchers("/api/v1/admin/**", "/actuator/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll());
