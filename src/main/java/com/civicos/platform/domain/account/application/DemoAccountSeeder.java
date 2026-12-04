@@ -2,6 +2,7 @@ package com.civicos.platform.domain.account.application;
 
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
+import com.civicos.platform.domain.account.domain.OfficerWards;
 import com.civicos.platform.domain.account.domain.Role;
 import com.civicos.platform.domain.account.domain.UserRepository;
 import com.civicos.platform.domain.department.domain.DepartmentRepository;
@@ -26,17 +27,20 @@ public class DemoAccountSeeder implements ApplicationRunner {
     private final UserRepository userRepository;
     private final AccountService accountService;
     private final DepartmentRepository departmentRepository;
+    private final OfficerWards officerWards;
     private final String adminPassword;
     private final String officerPassword;
 
     public DemoAccountSeeder(UserRepository userRepository,
                              AccountService accountService,
                              DepartmentRepository departmentRepository,
+                             OfficerWards officerWards,
                              @Value("${civicos.demo.admin-password:}") String adminPassword,
                              @Value("${civicos.demo.officer-password:}") String officerPassword) {
         this.userRepository = userRepository;
         this.accountService = accountService;
         this.departmentRepository = departmentRepository;
+        this.officerWards = officerWards;
         this.adminPassword = adminPassword;
         this.officerPassword = officerPassword;
     }
@@ -51,7 +55,15 @@ public class DemoAccountSeeder implements ApplicationRunner {
                     .orElseThrow(() -> new IllegalStateException("Missing department " + OFFICER_DEPARTMENT))
                     .getId();
             seed(OFFICER_EMAIL, officerPassword, "Demo Officer", Role.OFFICER, departmentId);
+            giveAllWardsIfNone();
         }
+    }
+
+    private void giveAllWardsIfNone() {
+        userRepository.findByEmail(OFFICER_EMAIL)
+                .filter(user -> user.getRole() == Role.OFFICER)
+                .filter(user -> officerWards.of(user.getId()).isEmpty())
+                .ifPresent(user -> officerWards.replace(user.getId(), officerWards.allCodes()));
     }
 
     private void seed(String email, String password, String name, Role role, Long departmentId) {

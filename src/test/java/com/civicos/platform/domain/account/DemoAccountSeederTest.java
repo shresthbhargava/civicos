@@ -4,6 +4,7 @@ import com.civicos.platform.AbstractIntegrationTest;
 import com.civicos.platform.domain.account.application.AccountService;
 import com.civicos.platform.domain.account.application.DemoAccountSeeder;
 import com.civicos.platform.domain.account.application.LoginRequest;
+import com.civicos.platform.domain.account.domain.OfficerWards;
 import com.civicos.platform.domain.account.domain.Role;
 import com.civicos.platform.domain.account.domain.UserRepository;
 import com.civicos.platform.domain.department.domain.DepartmentRepository;
@@ -39,14 +40,17 @@ class DemoAccountSeederTest extends AbstractIntegrationTest {
     @Autowired
     private DepartmentRepository departmentRepository;
 
+    @Autowired
+    private OfficerWards officerWards;
+
     @Test
     void seeder_withoutPassword_createsNothing() {
         deleteAdmin();
         delete(OFFICER_EMAIL);
         long users = userRepository.count();
 
-        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, "", ""));
-        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, "   ", "   "));
+        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, officerWards, "", ""));
+        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, officerWards, "   ", "   "));
 
         assertThat(userRepository.count()).isEqualTo(users);
         assertThat(userRepository.findByEmail(ADMIN_EMAIL)).isEmpty();
@@ -84,7 +88,7 @@ class DemoAccountSeederTest extends AbstractIntegrationTest {
     void seeder_withoutOfficerPassword_createsNoOfficer() {
         delete(OFFICER_EMAIL);
 
-        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, PASSWORD, ""));
+        seed(new DemoAccountSeeder(userRepository, accountService, departmentRepository, officerWards, PASSWORD, ""));
 
         assertThat(userRepository.findByEmail(OFFICER_EMAIL)).isEmpty();
     }
@@ -98,6 +102,20 @@ class DemoAccountSeederTest extends AbstractIntegrationTest {
 
         assertThat(userRepository.findByEmail(ADMIN_EMAIL).orElseThrow().getRole()).isEqualTo(Role.CITIZEN);
         deleteAdmin();
+    }
+
+    @Test
+    void demoOfficer_getsAllWards() {
+        delete(OFFICER_EMAIL);
+        seed(configuredSeeder);
+        Long id = userRepository.findByEmail(OFFICER_EMAIL).orElseThrow().getId();
+        assertThat(officerWards.of(id)).containsExactlyInAnyOrder("DW-1", "DW-2", "DW-3", "DW-4");
+
+        // An account made before wards existed, or left without any
+        officerWards.replace(id, java.util.List.of());
+        seed(configuredSeeder);
+
+        assertThat(officerWards.of(id)).hasSize(4);
     }
 
     private static void seed(DemoAccountSeeder seeder) {

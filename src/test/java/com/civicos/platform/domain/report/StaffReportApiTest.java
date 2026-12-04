@@ -31,6 +31,7 @@ class StaffReportApiTest extends ReportTestSupport {
         String email = "officer-" + UUID.randomUUID() + "@x.test";
         String name = "Officer " + UUID.randomUUID().toString().substring(0, 8);
         Long id = accountService.create(email, "test-only-passphrase", name, Role.OFFICER, departmentId).id();
+        jdbc.update("INSERT INTO officer_wards (officer_id, ward_code) SELECT ?, code FROM wards", id);
         return new Officer(id, accountService.login(new LoginRequest(email, "test-only-passphrase")).token(), name);
     }
 

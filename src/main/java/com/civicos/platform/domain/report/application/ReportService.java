@@ -3,6 +3,7 @@ package com.civicos.platform.domain.report.application;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import com.civicos.platform.domain.account.application.AuthUser;
+import com.civicos.platform.domain.account.domain.OfficerWards;
 import com.civicos.platform.domain.department.domain.DepartmentRepository;
 import com.civicos.platform.domain.report.domain.Report;
 import com.civicos.platform.domain.report.domain.ReportCategoryRepository;
@@ -22,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -42,6 +44,7 @@ public class ReportService {
     private final ReportViews views;
     private final WardRouter router;
     private final DepartmentRepository departments;
+    private final OfficerWards officerWards;
     private final TransactionTemplate transaction;
 
     /** @param created false when the same submission had already been accepted */
@@ -98,13 +101,19 @@ public class ReportService {
                 .orElseThrow(() -> new CivicOSException(ErrorCode.REPORT_NOT_FOUND));
     }
 
-    private static boolean maySee(AuthUser viewer, Report report) {
+    private boolean maySee(AuthUser viewer, Report report) {
         return switch (viewer.role()) {
             case ADMIN -> true;
             case OFFICER -> report.getDepartmentId() != null
-                    && report.getDepartmentId().equals(viewer.departmentId());
+                    && report.getDepartmentId().equals(viewer.departmentId())
+                    && covers(officerWards.of(viewer.id()), report);
             case CITIZEN -> report.getReporterId().equals(viewer.id());
         };
+    }
+
+    /** A report without a ward predates wards and belongs to anyone in the department who covers any. */
+    static boolean covers(Set<String> wards, Report report) {
+        return !wards.isEmpty() && (report.getWardCode() == null || wards.contains(report.getWardCode()));
     }
 
     private String insert(Report draft, UUID idempotencyKey, AuthUser citizen) {
