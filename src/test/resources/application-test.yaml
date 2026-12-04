@@ -20,7 +20,6 @@ civicos:
     login: 1000
     register: 1000
     rti: 1000
-    report: 1000
 
 logging:
   level:

@@ -69,7 +69,7 @@ class OfficerAccountTest extends AbstractIntegrationTest {
     void admin_invalidInput_isRejected() {
         String admin = tokenFor(Role.ADMIN);
 
-        for (Map<String, Object> body : java.util.List.<Map<String, Object>>of(
+        for (Map<String, String> body : java.util.List.of(
                 Map.of("email", "officer3@x.test", "password", PASSWORD, "displayName", "Test Officer"),
                 officer("officer3@x.test", "   "),
                 officer("officer3@x.test", "a\u0000b"),
@@ -99,36 +99,12 @@ class OfficerAccountTest extends AbstractIntegrationTest {
                 .expectStatus().isUnauthorized();
     }
 
-    @Test
-    void createOfficer_requiresKnownWard() {
-        String admin = tokenFor(Role.ADMIN);
-        Map<String, Object> missing = new java.util.HashMap<>(officer("officer6@x.test", DEPARTMENT));
-        missing.remove("wardCodes");
-        Map<String, Object> empty = new java.util.HashMap<>(officer("officer6@x.test", DEPARTMENT));
-        empty.put("wardCodes", java.util.List.of());
-        Map<String, Object> unknown = new java.util.HashMap<>(officer("officer6@x.test", DEPARTMENT));
-        unknown.put("wardCodes", java.util.List.of("DW-1", "DW-9"));
-
-        for (Map<String, Object> body : java.util.List.of(missing, empty, unknown)) {
-            createOfficer(admin, body).expectStatus().isBadRequest();
-        }
-
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM users WHERE email = 'officer6@x.test'", Integer.class)).isZero();
-        createOfficer(admin, officer("officer6@x.test", DEPARTMENT)).expectStatus().isCreated();
-        assertThat(jdbcTemplate.queryForList("""
-                SELECT o.ward_code FROM officer_wards o JOIN users u ON u.id = o.officer_id
-                WHERE u.email = 'officer6@x.test'
-                """, String.class)).containsExactly("DW-2");
-    }
-
-    private static Map<String, Object> officer(String email, String departmentCode) {
+    private static Map<String, String> officer(String email, String departmentCode) {
         return Map.of("email", email, "password", PASSWORD,
-                "displayName", "Test Officer", "departmentCode", departmentCode,
-                "wardCodes", java.util.List.of("DW-2"));
+                "displayName", "Test Officer", "departmentCode", departmentCode);
     }
 
-    private WebTestClient.ResponseSpec createOfficer(String token, Map<String, ?> body) {
+    private WebTestClient.ResponseSpec createOfficer(String token, Map<String, String> body) {
         return webTestClient.post()
                 .uri("/api/v1/admin/officers")
                 .headers(headers -> {

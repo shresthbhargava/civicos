@@ -17,15 +17,6 @@ public enum ErrorCode {
     EMAIL_ALREADY_REGISTERED("EMAIL_ALREADY_REGISTERED", "An account with this email already exists", HttpStatus.CONFLICT),
     INVALID_CREDENTIALS("INVALID_CREDENTIALS", "Invalid email or password", HttpStatus.UNAUTHORIZED),
 
-    // Domain - Report
-    REPORT_NOT_FOUND("REPORT_NOT_FOUND", "Report not found", HttpStatus.NOT_FOUND),
-    OUTSIDE_SERVICE_AREA("OUTSIDE_SERVICE_AREA", "This location is outside the demonstration wards.",
-            HttpStatus.BAD_REQUEST),
-    INVALID_STATUS_TRANSITION("INVALID_STATUS_TRANSITION", "Invalid status transition", HttpStatus.BAD_REQUEST),
-    STALE_VERSION("STALE_VERSION", "This report has changed since you opened it", HttpStatus.CONFLICT),
-
-    FILE_TOO_LARGE("FILE_TOO_LARGE", "A photo can be at most 5 MB", HttpStatus.PAYLOAD_TOO_LARGE),
-
     // Domain - Incident
     INCIDENT_NOT_FOUND("INCIDENT_NOT_FOUND", "Incident not found", HttpStatus.NOT_FOUND),
 
