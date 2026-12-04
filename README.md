@@ -57,7 +57,7 @@ A plain-language search resolves to the responsible government department, its a
 └──────────────┬────────────────────────────────┬──────────────────┘
                ▼                                ▼
 ┌───────────────────────────────┐   ┌──────────────────────────────┐
-│ PostgreSQL 16 + pgvector      │   │ Redis                        │
+│ PostgreSQL 16 + pgvector/GIS  │   │ Redis                        │
 │ (Supabase when hosted)        │   │ Cache                        │
 └───────────────────────────────┘   └──────────────────────────────┘
 ```
@@ -116,33 +116,38 @@ Each tier runs only if the one before it found nothing.
 
 ## Citizen Reports
 
-A report has a category, a description (up to 5000 characters), coordinates and an optional landmark. It gets a random tracking ID such as `CIV-2026-7K3F9Q2M`. The ID is a reference, not a password: only the reporter, officers of the report's department and admins can open it. Anyone else gets "not found".
+A report has a category, a description (up to 5000 characters), coordinates and an optional landmark. It gets a random tracking ID such as `CIV-2026-7K3F9Q2M`. The ID is a reference, not a password: only the reporter, officers of the report's department and ward, and admins can open it. Anyone else gets "not found".
 
 | From | To | Who | Needs |
 |------|----|-----|-------|
 | (new) | `SUBMITTED` | Citizen | category, description, location |
-| `SUBMITTED` | `ACKNOWLEDGED` | Officer of the department, Admin | a department already set |
-| `ACKNOWLEDGED` | `ASSIGNED` | Officer (to themselves), Admin | an officer of that department |
+| `SUBMITTED` | `ACKNOWLEDGED` | Officer of the department and ward, Admin | a department already set |
+| `ACKNOWLEDGED` | `ASSIGNED` | Officer (to themselves), Admin | an officer of that department who covers the ward |
 | `ASSIGNED` | `IN_PROGRESS` | Assigned officer, Admin | |
 | `IN_PROGRESS` | `RESOLVED` | Assigned officer, Admin | explanation |
 | any of the first four | `REJECTED` | Officer of the department, Admin | reason |
 
-- Every new report waits in the admin's triage queue until an admin sends it to a demonstration department.
+- **Routing.** Four illustrative wards (`DW-1` to `DW-4`, not official boundaries) cover longitude 77.14 to 77.28 and latitude 28.55 to 28.68 over central Delhi. PostGIS finds the ward containing the pin; a point on a shared edge takes the lowest ward code. Outside every ward the report is refused and not stored.
+- Road damage, garbage, water supply, drainage and streetlight reports go to the matching demonstration department automatically, and the history records it. "Other public infrastructure" waits in the admin's triage queue.
+- Routing only **suggests** an officer (the longest-standing one of that department covering the ward). A person still assigns.
+- **Officers** see reports of their own department in their own wards. Reports filed before wards existed have no ward and stay visible to the department. An officer with no wards sees nothing. Creating an officer (`POST /api/v1/admin/officers`) requires `departmentCode` and `wardCodes`.
+- There is no screen or endpoint for editing wards or routing rules; they are set by database migration.
 - Each change is saved together with its history row. A database trigger refuses updates, deletes and truncation of that history.
 - Each change carries the report's version, so a stale request gets `409` and writes nothing.
 - Citizens see every step, the explanation or reason when closed, but no internal notes and no officer's name. No response includes the reporter's name or email.
 - Departments are made up (`Demo ...`).
 
-**Try the whole path:** set `CIVICOS_DEMO_ADMIN_PASSWORD` and `CIVICOS_DEMO_OFFICER_PASSWORD`, start both apps, then (1) register as a citizen and file a report, (2) sign in as `admin@demo.civicos.test` and send it to the Demo Municipal Roads Department from the work queue, (3) sign in as `officer@demo.civicos.test` and acknowledge, assign, start and resolve it, (4) sign in as the citizen again to read the outcome.
+**Try the whole path:** set `CIVICOS_DEMO_ADMIN_PASSWORD` and `CIVICOS_DEMO_OFFICER_PASSWORD`, start both apps, then (1) register as a citizen and file a road damage report with a pin inside a ward, (2) sign in as `officer@demo.civicos.test` and acknowledge it, assign it to yourself, start and resolve it, (3) sign in as `admin@demo.civicos.test` to see all reports and triage "Other" ones, (4) sign in as the citizen again to read the outcome.
 
-**Not built yet:** automatic routing by map location, photos, reopening, escalation of overdue reports, and a screen for creating officer accounts.
+**Not built yet:** photos, reopening, escalation of overdue reports, and a screen for creating officer accounts.
 
 | Method | Endpoint | Access |
 |--------|----------|--------|
 | `GET` | `/api/v1/report-categories` | Public |
+| `GET` | `/api/v1/wards` | Public |
 | `POST` | `/api/v1/reports` (header `Idempotency-Key: <UUID>`) | Citizen |
 | `GET` | `/api/v1/reports/mine` | Citizen |
-| `GET` | `/api/v1/reports/{trackingId}` | Reporter, department officer, Admin |
+| `GET` | `/api/v1/reports/{trackingId}` | Reporter, officer of its department and ward, Admin |
 | `GET` | `/api/v1/staff/reports` | Officer, Admin |
 | `POST` | `/api/v1/staff/reports/{trackingId}/transitions` | Officer, Admin |
 | `PUT` | `/api/v1/admin/reports/{trackingId}/department` | Admin |
@@ -246,7 +251,8 @@ SELECT * FROM accountability_chain ORDER BY depth ASC
 git clone https://gitlab.com/shresthbhargava/civic-record.git
 cd civic-record
 
-# Start PostgreSQL, Redis and Kafka (the app's defaults point at these)
+# Start PostgreSQL, Redis and Kafka (the app's defaults point at these).
+# The first run builds the database image in docker/postgres (pgvector + PostGIS).
 docker-compose up -d
 
 # Run on http://localhost:8080
@@ -301,6 +307,7 @@ Tests use Testcontainers, so Docker must be running.
 
 ### After deploying
 
+0. **Before deploying**, make sure the hosted database offers both the `postgis` and `vector` extensions and that its user may create them. The backend runs `CREATE EXTENSION postgis` at startup and will not start otherwise. This has not been tried against a hosted database.
 1. Set `CIVICOS_CORS_ALLOWED_ORIGINS` on the backend to the site's address, and `VITE_API_BASE` on the frontend to the backend's address. `VITE_API_BASE` is read at build time, so rebuild the frontend after changing it.
 2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) and, for a demo officer, `CIVICOS_DEMO_OFFICER_PASSWORD`. Public registration refuses `@demo.civicos.test` addresses.
 3. Force-regenerate today's news edition as admin, so the front page is not one built before this release. With no stored articles nothing is regenerated, even though the call reports success, so fetch first:
@@ -322,7 +329,8 @@ Rate limit counts are held in memory, so each application instance limits on its
 ## Roadmap
 - [x] User accounts
 - [x] Citizen reporting: filing, workflow and audit trail
-- [ ] Map-based routing, photos, reopening and escalation
+- [x] Map-based routing to demonstration wards
+- [ ] Photos, reopening and escalation
 - [ ] Verified official records
 - [ ] Saved RTI drafts
 - [ ] Cloud embeddings for semantic search in production
