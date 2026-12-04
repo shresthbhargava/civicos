@@ -50,6 +50,4 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     ORDER BY depth ASC
     """, nativeQuery = true)
     List<Object[]> findAccountabilityChain(@Param("departmentId") Long departmentId);
-
-    java.util.List<Department> findByDemoTrueOrderByName();
 }

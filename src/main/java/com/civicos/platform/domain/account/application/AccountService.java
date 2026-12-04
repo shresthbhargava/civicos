@@ -3,7 +3,6 @@ package com.civicos.platform.domain.account.application;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import com.civicos.platform.domain.account.domain.AuthToken;
-import com.civicos.platform.domain.account.domain.OfficerWards;
 import com.civicos.platform.domain.account.domain.AuthTokenRepository;
 import com.civicos.platform.domain.account.domain.Role;
 import com.civicos.platform.domain.account.domain.User;
@@ -27,10 +26,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 @Slf4j
@@ -50,7 +47,6 @@ public class AccountService {
     private final UserRepository userRepository;
     private final AuthTokenRepository authTokenRepository;
     private final DepartmentRepository departmentRepository;
-    private final OfficerWards officerWards;
     private final PasswordEncoder passwordEncoder;
     private final Duration tokenTtl;
     private final SecureRandom secureRandom = new SecureRandom();
@@ -60,13 +56,11 @@ public class AccountService {
     public AccountService(UserRepository userRepository,
                           AuthTokenRepository authTokenRepository,
                           DepartmentRepository departmentRepository,
-                          OfficerWards officerWards,
                           PasswordEncoder passwordEncoder,
                           @Value("${civicos.auth.token-ttl:PT12H}") Duration tokenTtl) {
         this.userRepository = userRepository;
         this.authTokenRepository = authTokenRepository;
         this.departmentRepository = departmentRepository;
-        this.officerWards = officerWards;
         this.passwordEncoder = passwordEncoder;
         this.tokenTtl = tokenTtl;
         this.unknownUserHash = passwordEncoder.encode("unknown-user");
@@ -81,17 +75,7 @@ public class AccountService {
     public UserResponse createOfficer(CreateOfficerRequest request) {
         Department department = departmentRepository.findByCode(validDepartmentCode(request.departmentCode()))
                 .orElseThrow(() -> new CivicOSException(ErrorCode.DEPARTMENT_NOT_FOUND));
-        refuseDemoAddress(request.email());
-        // Checked before the account exists, so a bad ward leaves nothing behind
-        List<String> wards = request.wardCodes();
-        Set<String> known = officerWards.allCodes();
-        if (wards == null || wards.isEmpty() || !wards.stream().allMatch(w -> w != null && known.contains(w))) {
-            throw invalid("Choose at least one known ward");
-        }
-        UserResponse officer = create(
-                request.email(), request.password(), request.displayName(), Role.OFFICER, department.getId());
-        officerWards.replace(officer.id(), wards);
-        return officer;
+        return create(request.email(), request.password(), request.displayName(), Role.OFFICER, department.getId());
     }
 
     public UserResponse create(String email, String password, String displayName, Role role, Long departmentId) {
@@ -174,7 +158,7 @@ public class AccountService {
         return authTokenRepository.findByTokenHash(sha256Hex(rawToken));
     }
 
-    // Reserved for the seeded demo accounts, so nobody can claim one first
+    // Reserved for the seeded demo admin, so nobody can claim it first
     private static void refuseDemoAddress(String email) {
         if (email != null && normaliseEmail(email).endsWith(DEMO_DOMAIN)) {
             throw invalid("That email domain is reserved");

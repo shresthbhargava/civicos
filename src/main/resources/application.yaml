@@ -55,6 +55,10 @@ spring:
       fail-on-unknown-properties: false
 
 server:
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1KB
   port: ${SERVER_PORT:8080}
   # Behind a proxy, take the client address from X-Forwarded-For
   forward-headers-strategy: native
@@ -92,14 +96,11 @@ civicos:
   demo:
     # The demo admin is created only when this is set
     admin-password: ${CIVICOS_DEMO_ADMIN_PASSWORD:}
-    # Likewise for the demo officer, who works in the demo roads department
-    officer-password: ${CIVICOS_DEMO_OFFICER_PASSWORD:}
   rate-limit:
     # Requests per client address per minute
     login: 10
     register: 5
     rti: 5
-    report: 5
 
 logging:
   level:

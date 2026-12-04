@@ -13,10 +13,6 @@ import com.civicos.platform.domain.account.application.AccountService;
 import com.civicos.platform.domain.account.application.LoginRequest;
 import com.civicos.platform.domain.account.domain.Role;
 
-import org.testcontainers.images.builder.ImageFromDockerfile;
-import org.testcontainers.utility.DockerImageName;
-
-import java.nio.file.Path;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -31,18 +27,10 @@ import org.springframework.kafka.core.KafkaTemplate;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class AbstractIntegrationTest {
 
-    // Built from the same Dockerfile as local development, and kept so later runs reuse it
-    private static DockerImageName databaseImage() {
-        String image = new ImageFromDockerfile("civicos-postgres-test", false)
-                .withFileFromPath("Dockerfile", Path.of("docker/postgres/Dockerfile"))
-                .get();
-        return DockerImageName.parse(image).asCompatibleSubstituteFor("postgres");
-    }
-
     @Container
     @ServiceConnection
     static final PostgreSQLContainer<?> postgres =
-            new PostgreSQLContainer<>(databaseImage())
+            new PostgreSQLContainer<>("pgvector/pgvector:pg16")
                     .withDatabaseName("civicos_test")
                     .withUsername("civicos")
                     .withPassword("civicos");

@@ -38,8 +38,6 @@ public class SecurityConfig {
             "/api/v1/news/edition/today",
             "/api/v1/projects/**",
             "/api/v1/fiscal-health/**",
-            "/api/v1/report-categories",
-            "/api/v1/wards",
             "/actuator/health/**",
             "/actuator/info",
             "/swagger-ui/**",
@@ -60,13 +58,11 @@ public class SecurityConfig {
                                            RateLimiter rateLimiter,
                                            @Value("${civicos.rate-limit.login:10}") int loginLimit,
                                            @Value("${civicos.rate-limit.register:5}") int registerLimit,
-                                           @Value("${civicos.rate-limit.rti:5}") int rtiLimit,
-                                           @Value("${civicos.rate-limit.report:5}") int reportLimit) throws Exception {
+                                           @Value("${civicos.rate-limit.rti:5}") int rtiLimit) throws Exception {
         RateLimitFilter rateLimitFilter = new RateLimitFilter(rateLimiter, errorWriter, List.of(
                 RateLimitFilter.Limit.onPost("/api/v1/auth/login", loginLimit),
                 RateLimitFilter.Limit.onPost("/api/v1/auth/register", registerLimit),
-                RateLimitFilter.Limit.onPost("/api/v1/rti/generate", rtiLimit),
-                RateLimitFilter.Limit.onPost("/api/v1/reports", reportLimit)));
+                RateLimitFilter.Limit.onPost("/api/v1/rti/generate", rtiLimit)));
 
         http
                 // Callers authenticate with a bearer header, never a cookie, so CSRF does not apply
@@ -86,12 +82,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/reports").hasRole(Role.CITIZEN.name())
-                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/mine").hasRole(Role.CITIZEN.name())
-                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/*").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/news/fetch", "/api/v1/news/edition/generate")
                         .hasRole(Role.ADMIN.name())
-                        .requestMatchers("/api/v1/staff/**").hasAnyRole(Role.OFFICER.name(), Role.ADMIN.name())
                         .requestMatchers("/api/v1/admin/**", "/actuator/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll());
@@ -104,8 +96,7 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"));
-        config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, "X-Trace-Id",
-                "Idempotency-Key"));
+        config.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, "X-Trace-Id"));
         config.setExposedHeaders(List.of("X-Trace-Id"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

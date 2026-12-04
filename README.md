@@ -17,7 +17,7 @@ A plain-language search resolves to the responsible government department, its a
 
 **The Civic Record** is the newspaper-style frontend. It shows civic news, matches some headlines to a department, and drafts RTI applications.
 
-**Citizen reporting (demonstration).** Signed-in citizens can file a report of a local problem and follow it; demonstration staff move it through a workflow with an append-only history. Reports do not reach any government body. See [Citizen Reports](#citizen-reports). The design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-04-citizen-reporting-design.md).
+**Direction.** CivicOS aims to show who is responsible for a civic problem and how to complain to the real authority. It is not a government service and does not file complaints. A verified directory for Delhi, a complaint guide and follow-up reminders are planned; see the [direction review](docs/superpowers/specs/2026-12-04-bridge-direction-review.md).
 
 **Officials are not shown.** The seeded officials have not been checked against an official source, so they are marked unverified and left out of every response. No endpoint marks an official as verified yet.
 
@@ -57,7 +57,7 @@ A plain-language search resolves to the responsible government department, its a
 └──────────────┬────────────────────────────────┬──────────────────┘
                ▼                                ▼
 ┌───────────────────────────────┐   ┌──────────────────────────────┐
-│ PostgreSQL 16 + pgvector/GIS  │   │ Redis                        │
+│ PostgreSQL 16 + pgvector      │   │ Redis                        │
 │ (Supabase when hosted)        │   │ Cache                        │
 └───────────────────────────────┘   └──────────────────────────────┘
 ```
@@ -89,7 +89,7 @@ A plain-language search resolves to the responsible government department, its a
 - Anyone can register as a citizen. An admin creates officer accounts, each tied to a department.
 - Sign-in returns a bearer token that lasts 12 hours; signing out revokes it.
 - Routes are closed unless listed as public. Admin routes and `/actuator/**` (other than health and info) need the admin role.
-- Login, registration, report filing and RTI drafting are rate limited per client address.
+- Login, registration and RTI drafting are rate limited per client address.
 
 ### RTI Draft Generator
 Builds an RTI application draft citing Section 6(1) of the RTI Act, 2005, with four questions from Groq (template questions if no Groq key is set or the call fails). The draft is addressed to the Public Information Officer of the chosen department; no officer is named unless a verified one exists.
@@ -113,47 +113,6 @@ Each tier runs only if the one before it found nothing.
 - An admin can trigger a fetch or regenerate the edition
 
 ---
-
-## Citizen Reports
-
-A report has a category, a description (up to 5000 characters), coordinates and an optional landmark. It gets a random tracking ID such as `CIV-2026-7K3F9Q2M`. The ID is a reference, not a password: only the reporter, officers of the report's department and ward, and admins can open it. Anyone else gets "not found".
-
-| From | To | Who | Needs |
-|------|----|-----|-------|
-| (new) | `SUBMITTED` | Citizen | category, description, location |
-| `SUBMITTED` | `ACKNOWLEDGED` | Officer of the department and ward, Admin | a department already set |
-| `ACKNOWLEDGED` | `ASSIGNED` | Officer (to themselves), Admin | an officer of that department who covers the ward |
-| `ASSIGNED` | `IN_PROGRESS` | Assigned officer, Admin | |
-| `IN_PROGRESS` | `RESOLVED` | Assigned officer, Admin | explanation |
-| any of the first four | `REJECTED` | Officer of the department, Admin | reason |
-
-- **Routing.** Four illustrative wards (`DW-1` to `DW-4`, not official boundaries) cover longitude 77.14 to 77.28 and latitude 28.55 to 28.68 over central Delhi. PostGIS finds the ward containing the pin; a point on a shared edge takes the lowest ward code. Outside every ward the report is refused and not stored.
-- Road damage, garbage, water supply, drainage and streetlight reports go to the matching demonstration department automatically, and the history records it. "Other public infrastructure" waits in the admin's triage queue.
-- Routing only **suggests** an officer (the longest-standing one of that department covering the ward). A person still assigns.
-- **Officers** see reports of their own department in their own wards. Reports filed before wards existed have no ward and stay visible to the department. An officer with no wards sees nothing. Creating an officer (`POST /api/v1/admin/officers`) requires `departmentCode` and `wardCodes`.
-- There is no screen or endpoint for editing wards or routing rules; they are set by database migration.
-- Each change is saved together with its history row. A database trigger refuses updates, deletes and truncation of that history.
-- Each change carries the report's version, so a stale request gets `409` and writes nothing.
-- Citizens see every step, the explanation or reason when closed, but no internal notes and no officer's name. No response includes the reporter's name or email.
-- Departments are made up (`Demo ...`).
-
-**Try the whole path:** set `CIVICOS_DEMO_ADMIN_PASSWORD` and `CIVICOS_DEMO_OFFICER_PASSWORD`, start both apps, then (1) register as a citizen and file a road damage report with a pin inside a ward, (2) sign in as `officer@demo.civicos.test` and acknowledge it, assign it to yourself, start and resolve it, (3) sign in as `admin@demo.civicos.test` to see all reports and triage "Other" ones, (4) sign in as the citizen again to read the outcome.
-
-**Not built yet:** photos, reopening, escalation of overdue reports, and a screen for creating officer accounts.
-
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| `GET` | `/api/v1/report-categories` | Public |
-| `GET` | `/api/v1/wards` | Public |
-| `POST` | `/api/v1/reports` (header `Idempotency-Key: <UUID>`) | Citizen |
-| `GET` | `/api/v1/reports/mine` | Citizen |
-| `GET` | `/api/v1/reports/{trackingId}` | Reporter, officer of its department and ward, Admin |
-| `GET` | `/api/v1/staff/reports` | Officer, Admin |
-| `POST` | `/api/v1/staff/reports/{trackingId}/transitions` | Officer, Admin |
-| `PUT` | `/api/v1/admin/reports/{trackingId}/department` | Admin |
-| `POST` | `/api/v1/admin/reports/{trackingId}/reassign` | Admin |
-| `GET` | `/api/v1/admin/officers?departmentCode=` | Admin |
-| `GET` | `/api/v1/admin/demo-departments` | Admin |
 
 ## API Endpoints
 
@@ -251,8 +210,7 @@ SELECT * FROM accountability_chain ORDER BY depth ASC
 git clone https://gitlab.com/shresthbhargava/civic-record.git
 cd civic-record
 
-# Start PostgreSQL, Redis and Kafka (the app's defaults point at these).
-# The first run builds the database image in docker/postgres (pgvector + PostGIS).
+# Start PostgreSQL, Redis and Kafka (the app's defaults point at these)
 docker-compose up -d
 
 # Run on http://localhost:8080
@@ -269,7 +227,6 @@ All are environment variables.
 |----------|---------|---------|
 | `CIVICOS_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated site addresses allowed to call the API from a browser. Exact matches: scheme and host, no trailing slash. |
 | `CIVICOS_DEMO_ADMIN_PASSWORD` | empty (no demo admin) | Creates the admin `admin@demo.civicos.test` at startup. See below. |
-| `CIVICOS_DEMO_OFFICER_PASSWORD` | empty (no demo officer) | Creates the officer `officer@demo.civicos.test` in the demo roads department at startup. |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local docker-compose database | PostgreSQL connection |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection; search and RTI drafting use the cache |
 | `GROQ_API_KEY` | empty | Search tier 3 and RTI questions |
@@ -305,23 +262,10 @@ Tests use Testcontainers, so Docker must be running.
 | Backend | Render |
 | Database | Supabase |
 
-### Before merging to `main`
-
-A push to `main` deploys, so check the hosted database **first**. It must offer both the `postgis` and `vector` extensions and let the app's user create them: the backend runs `CREATE EXTENSION postgis` at startup and will not start otherwise. In the database's SQL editor:
-
-```sql
-SELECT name FROM pg_available_extensions WHERE name IN ('postgis', 'vector');
-CREATE EXTENSION IF NOT EXISTS postgis;
-```
-
-Both names should be listed and the second statement should succeed. On a host that installs extensions into a separate schema (Supabase often uses `extensions`), also confirm that schema is on the app user's `search_path`. None of this has been tried against a hosted database. Deploy the backend before the frontend.
-
-Locally, after the image's Dockerfile changes, rebuild with `docker compose up -d --build`.
-
 ### After deploying
 
 1. Set `CIVICOS_CORS_ALLOWED_ORIGINS` on the backend to the site's address, and `VITE_API_BASE` on the frontend to the backend's address. `VITE_API_BASE` is read at build time, so rebuild the frontend after changing it.
-2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) and, for a demo officer, `CIVICOS_DEMO_OFFICER_PASSWORD`. Public registration refuses `@demo.civicos.test` addresses.
+2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) **at the first deploy**, before anyone can register `admin@demo.civicos.test`. Registration is public, and whoever takes that email first blocks the demo admin.
 3. Force-regenerate today's news edition as admin, so the front page is not one built before this release. With no stored articles nothing is regenerated, even though the call reports success, so fetch first:
 
    ```bash
@@ -340,9 +284,9 @@ Rate limit counts are held in memory, so each application instance limits on its
 
 ## Roadmap
 - [x] User accounts
-- [x] Citizen reporting: filing, workflow and audit trail
-- [x] Map-based routing to demonstration wards
-- [ ] Photos, reopening and escalation
+- [ ] Verified responsibility directory (Delhi)
+- [ ] Guide to official complaint channels
+- [ ] Track your own complaint: due dates, appeal and RTI drafts
 - [ ] Verified official records
 - [ ] Saved RTI drafts
 - [ ] Cloud embeddings for semantic search in production
