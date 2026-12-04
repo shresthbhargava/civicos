@@ -80,7 +80,7 @@ class StaffReportApiTest extends ReportTestSupport {
         assertThat(resolved.data().path("summary").path("status").asText()).isEqualTo("RESOLVED");
         assertThat(resolved.data().path("assignedOfficerId").asLong()).isEqualTo(officer.id());
         assertThat(resolved.data().path("handlerLabel").asText())
-                .isEqualTo("Demo officer, Demo Municipal Roads Department");
+                .isEqualTo("Demo officer, Demo Municipal Roads Department, Demo Ward 3");
         var history = resolved.data().path("history");
         assertThat(history.findValuesAsText("type")).containsExactly(
                 "SUBMITTED", "DEPARTMENT_SET", "STATUS_CHANGED", "STATUS_CHANGED",

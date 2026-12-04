@@ -32,7 +32,8 @@ public class ReportEvent {
     private Long actorId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "actor_role", nullable = false, length = 20)
+    // Null for automatic routing, which no person performs
+    @Column(name = "actor_role", length = 20)
     private Role actorRole;
 
     @Enumerated(EnumType.STRING)

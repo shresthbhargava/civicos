@@ -33,15 +33,17 @@ class ReportViews {
     private final DepartmentRepository departments;
     private final ReportEventRepository events;
     private final UserRepository users;
+    private final WardRouter router;
 
     ReportPage page(Page<Report> reports) {
         Map<String, String> categoryNames = categoryNames();
+        Map<String, String> wardNames = wardNames();
         Map<Long, Department> byId = departments
                 .findAllById(reports.stream().map(Report::getDepartmentId).filter(Objects::nonNull).toList())
                 .stream()
                 .collect(Collectors.toMap(Department::getId, Function.identity()));
         List<ReportSummary> items = reports.stream()
-                .map(report -> summary(report, categoryNames,
+                .map(report -> summary(report, categoryNames, wardNames,
                         report.getDepartmentId() == null ? null : byId.get(report.getDepartmentId())))
                 .toList();
         return new ReportPage(items, reports.getNumber(), reports.getSize(), reports.getTotalElements());
@@ -53,9 +55,11 @@ class ReportViews {
                 ? null
                 : departments.findById(report.getDepartmentId()).orElse(null);
         Long officerId = report.getAssignedOfficerId();
+        Map<String, String> wardNames = wardNames();
+        String ward = report.getWardCode() == null ? null : wardNames.get(report.getWardCode());
         String handlerLabel = officerId == null || department == null
                 ? null
-                : "Demo officer, " + department.getName();
+                : "Demo officer, " + department.getName() + (ward == null ? "" : ", " + ward);
         String officerName = staff && officerId != null
                 ? users.findById(officerId).map(User::getDisplayName).orElse(null)
                 : null;
@@ -64,7 +68,7 @@ class ReportViews {
                 .toList();
 
         return new ReportDetail(
-                summary(report, categoryNames(), department),
+                summary(report, categoryNames(), wardNames, department),
                 report.getDescription(),
                 report.getLatitude(),
                 report.getLongitude(),
@@ -73,6 +77,7 @@ class ReportViews {
                 handlerLabel,
                 officerName,
                 staff ? officerId : null,
+                staff ? report.getSuggestedOfficerId() : null,
                 history);
     }
 
@@ -81,13 +86,20 @@ class ReportViews {
                 .collect(Collectors.toMap(ReportCategory::getCode, ReportCategory::getName));
     }
 
-    private static ReportSummary summary(Report report, Map<String, String> categoryNames, Department department) {
+    private Map<String, String> wardNames() {
+        return router.wards().stream().collect(Collectors.toMap(WardView::code, WardView::name));
+    }
+
+    private static ReportSummary summary(Report report, Map<String, String> categoryNames,
+                                         Map<String, String> wardNames, Department department) {
         return new ReportSummary(
                 report.getTrackingId(),
                 categoryNames.get(report.getCategoryCode()),
                 report.getStatus().name(),
                 department == null ? null : department.getCode(),
                 department == null ? null : department.getName(),
+                report.getWardCode(),
+                report.getWardCode() == null ? null : wardNames.get(report.getWardCode()),
                 report.getCreatedAt(),
                 report.getUpdatedAt());
     }
@@ -103,6 +115,9 @@ class ReportViews {
     }
 
     private static String actorLabel(ReportEvent event, AuthUser viewer) {
+        if (event.getActorRole() == null) {
+            return "Automatic routing";
+        }
         if (viewer.id().equals(event.getActorId())) {
             return "You";
         }

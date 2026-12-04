@@ -62,7 +62,8 @@ abstract class ReportTestSupport extends AbstractIntegrationTest {
 
     protected Map<String, Object> validReport() {
         Map<String, Object> body = new HashMap<>();
-        body.put("categoryCode", "ROAD_DAMAGE");
+        // No routing rule, so the report waits for triage
+        body.put("categoryCode", "OTHER_INFRASTRUCTURE");
         body.put("description", "Deep pothole near the bus stop");
         body.put("latitude", 28.6139);
         body.put("longitude", 77.2090);

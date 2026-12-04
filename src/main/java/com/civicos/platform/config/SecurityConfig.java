@@ -39,6 +39,7 @@ public class SecurityConfig {
             "/api/v1/projects/**",
             "/api/v1/fiscal-health/**",
             "/api/v1/report-categories",
+            "/api/v1/wards",
             "/actuator/health/**",
             "/actuator/info",
             "/swagger-ui/**",

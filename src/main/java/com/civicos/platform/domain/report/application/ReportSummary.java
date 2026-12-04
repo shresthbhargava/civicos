@@ -8,6 +8,8 @@ public record ReportSummary(
         String status,
         String departmentCode,
         String departmentName,
+        String wardCode,
+        String wardName,
         Instant createdAt,
         Instant updatedAt) {
 }
