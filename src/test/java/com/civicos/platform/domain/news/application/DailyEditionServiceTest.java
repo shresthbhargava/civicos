@@ -153,6 +153,40 @@ class DailyEditionServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("A keyword inside a longer word, or the first word, never picks a department")
+    void generateDailyEdition_firstWordNeverGuesses() {
+        // "Antarctic" contains "nta"
+        seedArticle("Antarctic mission returns home");
+
+        dailyEditionService.generateDailyEdition(true);
+
+        Map<String, Object> story = dailyEditionRepository
+                .findByEditionDate(LocalDate.now())
+                .orElseThrow()
+                .getStories()
+                .get(0);
+
+        assertThat(story.get("title")).isEqualTo("Antarctic mission returns home");
+        assertThat(story).doesNotContainKey("accountableDepartment");
+    }
+
+    @Test
+    @DisplayName("A plural keyword in a headline still resolves accountability")
+    void generateDailyEdition_pluralKeyword_resolvesAccountability() {
+        seedArticle("Exams postponed after paper leak");
+
+        dailyEditionService.generateDailyEdition(true);
+
+        Map<String, Object> story = dailyEditionRepository
+                .findByEditionDate(LocalDate.now())
+                .orElseThrow()
+                .getStories()
+                .get(0);
+
+        assertThat(story).containsKey("accountableDepartment");
+    }
+
+    @Test
     @DisplayName("Edition headline is the most recent article's title, uppercased")
     void generateDailyEdition_headline_isFirstArticleTitleUppercased() {
         seedArticle("this is a lowercase test headline");

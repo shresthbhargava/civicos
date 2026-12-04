@@ -16,10 +16,17 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
 public class DailyEditionService {
+
+    // Whole words only (optionally plural), so "Antarctic" does not count as "nta"
+    private static final Map<String, Pattern> HEADLINE_KEYWORDS = headlineKeywords(
+            "nta", "exam", "water", "electricity", "food", "health",
+            "hospital", "school", "road", "corruption", "audit", "rti",
+            "ministry", "department", "government", "official");
 
     private final NewsArticleRepository newsArticleRepository;
     private final DailyEditionRepository dailyEditionRepository;
@@ -69,12 +76,11 @@ public class DailyEditionService {
             story.put("publishedAt", article.getPublishedAt());
 
             try {
-                String searchQuery = extractSearchQuery(article.getTitle());
-                IncidentSearchResponse searchResult = incidentSearchService
-                        .search(searchQuery, LocationContext.empty());
+                Optional<IncidentSearchResponse> searchResult = extractSearchQuery(article.getTitle())
+                        .map(query -> incidentSearchService.search(query, LocationContext.empty()));
 
-                if (!searchResult.getMatches().isEmpty()) {
-                    var match = searchResult.getMatches().get(0);
+                if (searchResult.isPresent() && !searchResult.get().getMatches().isEmpty()) {
+                    var match = searchResult.get().getMatches().get(0);
                     story.put("accountableDepartment",
                             match.getResponsibleDepartment().getName());
                     story.put("categoryName", match.getCategoryName());
@@ -98,17 +104,18 @@ public class DailyEditionService {
         log.info("Daily edition generated with {} stories", stories.size());
     }
 
-    private String extractSearchQuery(String title) {
-        String[] keywords = {"nta", "exam", "water", "electricity", "food", "health",
-                "hospital", "school", "road", "corruption", "audit", "rti",
-                "ministry", "department", "government", "official"};
+    private Optional<String> extractSearchQuery(String title) {
+        return HEADLINE_KEYWORDS.entrySet().stream()
+                .filter(keyword -> keyword.getValue().matcher(title).find())
+                .map(Map.Entry::getKey)
+                .findFirst();
+    }
 
-        String titleLower = title.toLowerCase();
+    private static Map<String, Pattern> headlineKeywords(String... keywords) {
+        Map<String, Pattern> patterns = new LinkedHashMap<>();
         for (String keyword : keywords) {
-            if (titleLower.contains(keyword)) {
-                return keyword;
-            }
+            patterns.put(keyword, Pattern.compile("\\b" + keyword + "s?\\b", Pattern.CASE_INSENSITIVE));
         }
-        return title.split(" ")[0];
+        return patterns;
     }
 }

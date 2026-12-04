@@ -72,7 +72,8 @@ public class IncidentSearchService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "search-results", key = "#rawQuery + '-' + #location.stateCode + '-' + #location.districtCode")
+    // Results embed officials; renamed so entries cached before the verified filter are never read
+    @Cacheable(value = "verified-search-results", key = "#rawQuery + '-' + #location.stateCode + '-' + #location.districtCode")
     public IncidentSearchResponse search(
             String rawQuery,
             LocationContext location

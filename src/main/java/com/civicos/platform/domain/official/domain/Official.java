@@ -28,6 +28,9 @@ public class Official {
     @Column(name = "contact_email")
     private String contactEmail;
 
+    @Column(nullable = false)
+    private boolean verified;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

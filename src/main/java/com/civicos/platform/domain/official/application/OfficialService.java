@@ -19,7 +19,7 @@ public class OfficialService {
 
     public List<OfficialResponse> getPostingHistory(Long departmentId) {
         return officialPostingRepository
-                .findByDepartment_IdOrderByStartDateDesc(departmentId)
+                .findPostingHistory(departmentId)
                 .stream()
                 .map(OfficialResponse::from)
                 .toList();
@@ -28,7 +28,8 @@ public class OfficialService {
     private final OfficialPostingRepository officialPostingRepository;
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "current-officials", key = "#departmentId")
+    // Cache name changed with the verified filter, so entries written before it are never read
+    @Cacheable(value = "verified-current-officials", key = "#departmentId")
     public List<OfficialResponse> getCurrentOfficials(Long departmentId) {
         log.debug("Fetching current officials for departmentId={}", departmentId);
 
