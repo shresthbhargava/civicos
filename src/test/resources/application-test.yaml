@@ -12,6 +12,9 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+ollama:
+  url: http://localhost:1
+
 logging:
   level:
     com.civicos: DEBUG
