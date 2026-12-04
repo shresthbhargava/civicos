@@ -17,7 +17,7 @@ A plain-language search resolves to the responsible government department, its a
 
 **The Civic Record** is the newspaper-style frontend. It shows civic news, matches some headlines to a department, and drafts RTI applications.
 
-**Citizen reporting is being rebuilt.** The earlier complaint filing and tracking endpoints let anyone call them without signing in, and have been removed. There is currently no way to file or track a report through CivicOS. The new design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-04-citizen-reporting-design.md).
+**Citizen reporting (demonstration).** Signed-in citizens can file a report of a local problem and follow it; demonstration staff move it through a workflow with an append-only history. Reports do not reach any government body. See [Citizen Reports](#citizen-reports). The design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-12-04-citizen-reporting-design.md).
 
 **Officials are not shown.** The seeded officials have not been checked against an official source, so they are marked unverified and left out of every response. No endpoint marks an official as verified yet.
 
@@ -89,7 +89,7 @@ A plain-language search resolves to the responsible government department, its a
 - Anyone can register as a citizen. An admin creates officer accounts, each tied to a department.
 - Sign-in returns a bearer token that lasts 12 hours; signing out revokes it.
 - Routes are closed unless listed as public. Admin routes and `/actuator/**` (other than health and info) need the admin role.
-- Login, registration and RTI drafting are rate limited per client address.
+- Login, registration, report filing and RTI drafting are rate limited per client address.
 
 ### RTI Draft Generator
 Builds an RTI application draft citing Section 6(1) of the RTI Act, 2005, with four questions from Groq (template questions if no Groq key is set or the call fails). The draft is addressed to the Public Information Officer of the chosen department; no officer is named unless a verified one exists.
@@ -113,6 +113,42 @@ Each tier runs only if the one before it found nothing.
 - An admin can trigger a fetch or regenerate the edition
 
 ---
+
+## Citizen Reports
+
+A report has a category, a description (up to 5000 characters), coordinates and an optional landmark. It gets a random tracking ID such as `CIV-2026-7K3F9Q2M`. The ID is a reference, not a password: only the reporter, officers of the report's department and admins can open it. Anyone else gets "not found".
+
+| From | To | Who | Needs |
+|------|----|-----|-------|
+| (new) | `SUBMITTED` | Citizen | category, description, location |
+| `SUBMITTED` | `ACKNOWLEDGED` | Officer of the department, Admin | a department already set |
+| `ACKNOWLEDGED` | `ASSIGNED` | Officer (to themselves), Admin | an officer of that department |
+| `ASSIGNED` | `IN_PROGRESS` | Assigned officer, Admin | |
+| `IN_PROGRESS` | `RESOLVED` | Assigned officer, Admin | explanation |
+| any of the first four | `REJECTED` | Officer of the department, Admin | reason |
+
+- Every new report waits in the admin's triage queue until an admin sends it to a demonstration department.
+- Each change is saved together with its history row. A database trigger refuses updates, deletes and truncation of that history.
+- Each change carries the report's version, so a stale request gets `409` and writes nothing.
+- Citizens see every step, the explanation or reason when closed, but no internal notes and no officer's name. No response includes the reporter's name or email.
+- Departments are made up (`Demo ...`).
+
+**Try the whole path:** set `CIVICOS_DEMO_ADMIN_PASSWORD` and `CIVICOS_DEMO_OFFICER_PASSWORD`, start both apps, then (1) register as a citizen and file a report, (2) sign in as `admin@demo.civicos.test` and send it to the Demo Municipal Roads Department from the work queue, (3) sign in as `officer@demo.civicos.test` and acknowledge, assign, start and resolve it, (4) sign in as the citizen again to read the outcome.
+
+**Not built yet:** automatic routing by map location, photos, reopening, escalation of overdue reports, and a screen for creating officer accounts.
+
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| `GET` | `/api/v1/report-categories` | Public |
+| `POST` | `/api/v1/reports` (header `Idempotency-Key: <UUID>`) | Citizen |
+| `GET` | `/api/v1/reports/mine` | Citizen |
+| `GET` | `/api/v1/reports/{trackingId}` | Reporter, department officer, Admin |
+| `GET` | `/api/v1/staff/reports` | Officer, Admin |
+| `POST` | `/api/v1/staff/reports/{trackingId}/transitions` | Officer, Admin |
+| `PUT` | `/api/v1/admin/reports/{trackingId}/department` | Admin |
+| `POST` | `/api/v1/admin/reports/{trackingId}/reassign` | Admin |
+| `GET` | `/api/v1/admin/officers?departmentCode=` | Admin |
+| `GET` | `/api/v1/admin/demo-departments` | Admin |
 
 ## API Endpoints
 
@@ -227,6 +263,7 @@ All are environment variables.
 |----------|---------|---------|
 | `CIVICOS_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated site addresses allowed to call the API from a browser. Exact matches: scheme and host, no trailing slash. |
 | `CIVICOS_DEMO_ADMIN_PASSWORD` | empty (no demo admin) | Creates the admin `admin@demo.civicos.test` at startup. See below. |
+| `CIVICOS_DEMO_OFFICER_PASSWORD` | empty (no demo officer) | Creates the officer `officer@demo.civicos.test` in the demo roads department at startup. |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local docker-compose database | PostgreSQL connection |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection; search and RTI drafting use the cache |
 | `GROQ_API_KEY` | empty | Search tier 3 and RTI questions |
@@ -265,7 +302,7 @@ Tests use Testcontainers, so Docker must be running.
 ### After deploying
 
 1. Set `CIVICOS_CORS_ALLOWED_ORIGINS` on the backend to the site's address, and `VITE_API_BASE` on the frontend to the backend's address. `VITE_API_BASE` is read at build time, so rebuild the frontend after changing it.
-2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) **at the first deploy**, before anyone can register `admin@demo.civicos.test`. Registration is public, and whoever takes that email first blocks the demo admin.
+2. Set `CIVICOS_DEMO_ADMIN_PASSWORD` (at least 10 characters) and, for a demo officer, `CIVICOS_DEMO_OFFICER_PASSWORD`. Public registration refuses `@demo.civicos.test` addresses.
 3. Force-regenerate today's news edition as admin, so the front page is not one built before this release. With no stored articles nothing is regenerated, even though the call reports success, so fetch first:
 
    ```bash
@@ -284,7 +321,8 @@ Rate limit counts are held in memory, so each application instance limits on its
 
 ## Roadmap
 - [x] User accounts
-- [ ] Citizen reporting, rebuilt
+- [x] Citizen reporting: filing, workflow and audit trail
+- [ ] Map-based routing, photos, reopening and escalation
 - [ ] Verified official records
 - [ ] Saved RTI drafts
 - [ ] Cloud embeddings for semantic search in production
