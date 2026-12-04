@@ -83,6 +83,9 @@ info:
 civicos:
   auth:
     token-ttl: PT12H
+  cors:
+    # Comma-separated; override with CIVICOS_CORS_ALLOWED_ORIGINS
+    allowed-origins: http://localhost:5173
 
 logging:
   level:
@@ -90,6 +93,8 @@ logging:
     org.springframework.kafka: WARN
     root: INFO
     com.civicos: DEBUG
+    # Its constraint-violation messages quote row values such as email addresses
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{traceId}] %-5level %logger{36} - %msg%n"
 

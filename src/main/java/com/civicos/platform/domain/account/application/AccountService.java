@@ -115,6 +115,13 @@ public class AccountService {
         return new LoginResponse(rawToken, token.getExpiresAt(), UserResponse.from(user));
     }
 
+    @Transactional(readOnly = true)
+    public UserResponse get(Long userId) {
+        return userRepository.findById(userId)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new CivicOSException(ErrorCode.RESOURCE_NOT_FOUND));
+    }
+
     @Transactional
     public void logout(String rawToken) {
         findToken(rawToken)
