@@ -1,5 +1,7 @@
 package com.civicos.platform.config;
 
+import com.civicos.platform.common.security.RateLimitFilter;
+import com.civicos.platform.common.security.RateLimiter;
 import com.civicos.platform.common.security.SecurityErrorWriter;
 import com.civicos.platform.common.security.TokenAuthenticationFilter;
 import com.civicos.platform.domain.account.application.AccountService;
@@ -19,6 +21,7 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import java.util.List;
 
@@ -51,7 +54,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
                                            AccountService accountService,
-                                           SecurityErrorWriter errorWriter) throws Exception {
+                                           SecurityErrorWriter errorWriter,
+                                           RateLimiter rateLimiter,
+                                           @Value("${civicos.rate-limit.login:10}") int loginLimit,
+                                           @Value("${civicos.rate-limit.register:5}") int registerLimit,
+                                           @Value("${civicos.rate-limit.rti:5}") int rtiLimit) throws Exception {
+        RateLimitFilter rateLimitFilter = new RateLimitFilter(rateLimiter, errorWriter, List.of(
+                RateLimitFilter.Limit.onPost("/api/v1/auth/login", loginLimit),
+                RateLimitFilter.Limit.onPost("/api/v1/auth/register", registerLimit),
+                RateLimitFilter.Limit.onPost("/api/v1/rti/generate", rtiLimit)));
+
         http
                 // Callers authenticate with a bearer header, never a cookie, so CSRF does not apply
                 .csrf(AbstractHttpConfigurer::disable)
@@ -59,6 +71,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
+                // After CORS, so the browser can read a 429; before any token or password work
+                .addFilterAfter(rateLimitFilter, CorsFilter.class)
                 .addFilterBefore(new TokenAuthenticationFilter(accountService), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(errorWriter)

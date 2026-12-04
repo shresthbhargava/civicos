@@ -36,7 +36,7 @@ public class SecurityErrorWriter implements AuthenticationEntryPoint, AccessDeni
         write(request, response, ErrorCode.FORBIDDEN);
     }
 
-    private void write(HttpServletRequest request,
+    void write(HttpServletRequest request,
                        HttpServletResponse response,
                        ErrorCode errorCode) throws IOException {
         ApiResponse.ApiError error = new ApiResponse.ApiError(
