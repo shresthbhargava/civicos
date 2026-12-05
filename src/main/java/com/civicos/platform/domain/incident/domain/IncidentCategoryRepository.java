@@ -68,25 +68,22 @@ ORDER BY
             @Param("districtCode") String districtCode
     );
 
+    // The columns must be the same, in the same order, as the keyword query above returns
     @Query(value = """
-    SELECT ic.*, 
-           1 - (ic.embedding <=> CAST(:embedding AS vector)) AS similarity
+    SELECT ic.id, ic.name, ic.code, ic.description, ic.keywords, ic.citizen_actions,
+           ic.created_at, ic.updated_at,
+           d.id AS dept_id, d.code AS dept_code, d.name AS dept_name,
+           d.jurisdiction_level AS dept_jurisdiction,
+           d.complaint_portal_url AS dept_complaint_url, d.website_url AS dept_website_url
     FROM incident_categories ic
-    INNER JOIN incident_category_departments icd ON icd.incident_category_id = ic.id
-    INNER JOIN departments d ON d.id = icd.department_id
+    JOIN departments d ON d.id = ic.department_id
     WHERE ic.embedding IS NOT NULL
-    AND 1 - (ic.embedding <=> CAST(:embedding AS vector)) > :threshold
-    AND (
-        :stateCode IS NULL 
-        OR d.state_code = :stateCode 
-        OR d.jurisdiction_level = 'CENTRAL'
-    )
+      AND 1 - (ic.embedding <=> CAST(:embedding AS vector)) > :threshold
     ORDER BY ic.embedding <=> CAST(:embedding AS vector)
     LIMIT 3
     """, nativeQuery = true)
     List<Object[]> searchByEmbedding(
             @Param("embedding") String embedding,
-            @Param("stateCode") String stateCode,
             @Param("threshold") double threshold
     );
 }

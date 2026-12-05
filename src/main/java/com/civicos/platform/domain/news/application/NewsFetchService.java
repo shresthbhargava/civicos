@@ -33,6 +33,10 @@ public class NewsFetchService {
 
     @Scheduled(fixedDelay = 21600000) // Every 6 hours
     public void fetchLatestNews() {
+        if (apiKey == null || apiKey.isBlank()) {
+            log.info("No NewsData key set, so news is not fetched");
+            return;
+        }
         log.info("Fetching latest civic news from NewsData.io");
         try {
             String url = "https://newsdata.io/api/1/news?" +

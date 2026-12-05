@@ -69,7 +69,7 @@ public class RtiService {
         List<String> questions = generateQuestions(category, department, request.stateCode());
         String draft = buildDraft(request, department, category, pioName, pioDesignation, departmentEmail, questions);
 
-        log.info("RTI draft generated for {} against {} ({} questions)", request.citizenName(), department.getName(), questions.size());
+        log.info("RTI draft generated against {} ({} questions)", department.getName(), questions.size());
 
         return new RtiResponse(draft, department.getName(), pioName, pioDesignation,
                 category.getDescription(), LocalDate.now(), questions);

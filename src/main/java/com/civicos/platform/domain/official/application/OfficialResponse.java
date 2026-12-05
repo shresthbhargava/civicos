@@ -24,7 +24,6 @@ public class OfficialResponse {
     private String fullName;
     private String postingTitle;
     private String rank;
-    private String contactEmail;
     private LocalDate startDate;
     private String sourceUrl;
 
@@ -34,7 +33,6 @@ public class OfficialResponse {
                 .fullName(posting.getOfficial().getFullName())
                 .postingTitle(posting.getPostingTitle())
                 .rank(posting.getOfficial().getRank())
-                .contactEmail(posting.getOfficial().getContactEmail())
                 .startDate(posting.getStartDate())
                 .sourceUrl(posting.getSourceUrl())
                 .build();
