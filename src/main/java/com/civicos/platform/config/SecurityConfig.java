@@ -82,6 +82,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
+                        // Tracking is the only thing a citizen signs up for
+                        .requestMatchers("/api/v1/my/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/news/fetch", "/api/v1/news/edition/generate")
                         .hasRole(Role.ADMIN.name())
                         .requestMatchers("/api/v1/admin/**", "/actuator/**").hasRole(Role.ADMIN.name())

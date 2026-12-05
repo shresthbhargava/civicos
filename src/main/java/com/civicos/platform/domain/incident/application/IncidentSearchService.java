@@ -97,7 +97,7 @@ public class IncidentSearchService {
 
         if (rows.isEmpty()) {
             log.info("No keyword results — falling back to semantic search");
-            rows = semanticSearch(rawQuery, location.getStateCode());
+            rows = semanticSearch(rawQuery);
             log.debug("Semantic search returned {} rows", rows.size());
         }
 
@@ -131,10 +131,10 @@ public class IncidentSearchService {
         return response;
     }
 
-    private List<Object[]> semanticSearch(String query, String stateCode) {
+    private List<Object[]> semanticSearch(String query) {
         try {
             String embedding = embeddingService.getEmbedding(query);
-            return incidentCategoryRepository.searchByEmbedding(embedding, stateCode, 0.80);
+            return incidentCategoryRepository.searchByEmbedding(embedding, 0.80);
         } catch (Exception e) {
             log.warn("Semantic search failed: {}", e.getMessage());
             return List.of();

@@ -118,6 +118,8 @@ class OfficialControllerTest extends AbstractIntegrationTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath(path + ".length()").isEqualTo(1)
-                .jsonPath(path + "[0].postingTitle").isEqualTo("Director General");
+                .jsonPath(path + "[0].postingTitle").isEqualTo("Director General")
+                // Name and post only: no personal contact details
+                .jsonPath(path + "[0].contactEmail").doesNotExist();
     }
 }

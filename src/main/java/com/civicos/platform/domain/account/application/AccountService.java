@@ -68,7 +68,11 @@ public class AccountService {
 
     public UserResponse register(RegisterRequest request) {
         refuseDemoAddress(request.email());
-        return create(request.email(), request.password(), request.displayName(), Role.CITIZEN, null);
+        // Signing up takes only an email and a password
+        String name = request.displayName() == null || request.displayName().isBlank()
+                ? "Member"
+                : request.displayName();
+        return create(request.email(), request.password(), name, Role.CITIZEN, null);
     }
 
     // Deliberately not transactional, like create, so a duplicate email stays a 409

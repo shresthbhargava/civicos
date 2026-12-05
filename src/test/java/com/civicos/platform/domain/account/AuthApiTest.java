@@ -128,8 +128,6 @@ class AuthApiTest extends AbstractIntegrationTest {
         expectValidationFailure(register("not-an-email", PASSWORD));
         expectValidationFailure(register("a".repeat(250) + "@x.test", PASSWORD));
         expectValidationFailure(post("/api/v1/auth/register", Map.of(
-                "email", "noname@x.test", "password", PASSWORD, "displayName", "   ")));
-        expectValidationFailure(post("/api/v1/auth/register", Map.of(
                 "email", "longname@x.test", "password", PASSWORD, "displayName", "n".repeat(101))));
         expectValidationFailure(register("nul\u0000@x.test", PASSWORD));
         expectValidationFailure(post("/api/v1/auth/register", Map.of(
@@ -265,5 +263,16 @@ class AuthApiTest extends AbstractIntegrationTest {
                     .exchange()
                     .expectStatus().isBadRequest();
         }
+    }
+
+    // Tracking needs only a small sign-up: an email and a password
+    @Test
+    void register_withEmailAndPasswordOnly_succeeds(@org.springframework.beans.factory.annotation.Autowired
+                                                    org.springframework.test.web.reactive.server.WebTestClient small) {
+        small.post().uri("/api/v1/auth/register")
+                .bodyValue(java.util.Map.of("email", "small@x.test", "password", "test-only-passphrase"))
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody().jsonPath("$.data.displayName").isEqualTo("Member");
     }
 }
