@@ -17,7 +17,7 @@ A plain-language search resolves to the responsible government department, its a
 
 **The Civic Record** is the newspaper-style frontend. It shows civic news, matches some headlines to a department, and drafts RTI applications.
 
-**Direction.** CivicOS aims to show who is responsible for a civic problem and how to complain to the real authority. It is not a government service and does not file complaints. A verified directory for Delhi, a complaint guide and follow-up reminders are planned; see the [direction review](docs/superpowers/specs/2026-12-04-bridge-direction-review.md).
+**What it does.** It shows who is responsible for a civic problem and how to complain on the official channel, for every state and union territory. Reading needs no sign-up. A signed-in user (email and password) can keep a private list of complaints made elsewhere (`GET`, `POST`, `DELETE /api/v1/my/complaints`). It is not a government service and files nothing.
 
 **Officials are not shown.** The seeded officials have not been checked against an official source, so they are marked unverified and left out of every response. No endpoint marks an official as verified yet.
 
@@ -284,9 +284,10 @@ Rate limit counts are held in memory, so each application instance limits on its
 
 ## Roadmap
 - [x] User accounts
-- [ ] Verified responsibility directory (Delhi)
-- [ ] Guide to official complaint channels
-- [ ] Track your own complaint: due dates, appeal and RTI drafts
+- [x] Complaint channels and grievance officer posts by state
+- [x] Track your own complaint, with RTI drafts
+- [ ] Local (city and district) channels beyond Delhi
+- [ ] A way to re-check sources on a schedule
 - [ ] Verified official records
 - [ ] Saved RTI drafts
 - [ ] Cloud embeddings for semantic search in production
