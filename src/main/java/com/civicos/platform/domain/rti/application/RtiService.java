@@ -6,8 +6,6 @@ import com.civicos.platform.domain.department.domain.Department;
 import com.civicos.platform.domain.department.domain.DepartmentRepository;
 import com.civicos.platform.domain.incident.domain.IncidentCategory;
 import com.civicos.platform.domain.incident.domain.IncidentCategoryRepository;
-import com.civicos.platform.domain.official.application.OfficialResponse;
-import com.civicos.platform.domain.official.application.OfficialService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +32,6 @@ public class RtiService {
 
     private final DepartmentRepository departmentRepository;
     private final IncidentCategoryRepository categoryRepository;
-    private final OfficialService officialService;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
@@ -43,11 +40,9 @@ public class RtiService {
 
     public RtiService(
             DepartmentRepository departmentRepository,
-            IncidentCategoryRepository categoryRepository,
-            OfficialService officialService) {
+            IncidentCategoryRepository categoryRepository) {
         this.departmentRepository = departmentRepository;
         this.categoryRepository = categoryRepository;
-        this.officialService = officialService;
         this.objectMapper = new ObjectMapper();
         this.httpClient = HttpClient.newHttpClient();
     }
@@ -61,9 +56,9 @@ public class RtiService {
                 .orElseThrow(() -> new CivicOSException(ErrorCode.INCIDENT_NOT_FOUND,
                         "Category not found: " + request.categoryCode()));
 
-        List<OfficialResponse> officials = officialService.getCurrentOfficials(department.getId());
-        String pioName = officials.isEmpty() ? "Public Information Officer" : officials.get(0).getFullName();
-        String pioDesignation = officials.isEmpty() ? "Public Information Officer" : officials.get(0).getPostingTitle();
+        // The law names a post, the Public Information Officer. Whoever heads the department is not it.
+        String pioName = "Public Information Officer";
+        String pioDesignation = "Public Information Officer";
         String departmentEmail = department.getContactEmail() != null ? department.getContactEmail() : "Not available";
 
         List<String> questions = generateQuestions(category, department, request.stateCode());

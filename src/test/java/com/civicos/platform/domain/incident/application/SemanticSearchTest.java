@@ -73,6 +73,33 @@ class SemanticSearchTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void aMeaningMatch_followsTheState_likeAKeywordMatch() {
+        String code = jdbc.queryForObject("""
+                SELECT c.code FROM incident_categories c
+                JOIN incident_category_departments l ON l.incident_category_id = c.id
+                JOIN departments d ON d.id = l.department_id AND d.jurisdiction_level = 'STATE'
+                ORDER BY c.code, d.jurisdiction_value LIMIT 1
+                """, String.class);
+        var link = jdbc.queryForMap("""
+                SELECT d.code AS department, d.jurisdiction_value AS state FROM incident_categories c
+                JOIN incident_category_departments l ON l.incident_category_id = c.id
+                JOIN departments d ON d.id = l.department_id AND d.jurisdiction_level = 'STATE'
+                WHERE c.code = ? ORDER BY d.jurisdiction_value LIMIT 1
+                """, code);
+        jdbc.update("UPDATE incident_categories SET embedding = CAST(? AS vector) WHERE code = ?", VECTOR, code);
+        try {
+            client.get().uri("/api/v1/incidents/search?query=wwkk+jjzz&stateCode=" + link.get("state"))
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.data.matches.length()").isEqualTo(1)
+                    .jsonPath("$.data.matches[0].responsibleDepartment.code").isEqualTo(link.get("department"));
+        } finally {
+            jdbc.update("UPDATE incident_categories SET embedding = NULL");
+        }
+    }
+
+    @Test
     void unmatchedWords_withNothingClose_returnNoMatch() {
         client.get().uri("/api/v1/incidents/search?query=qqzz+ppvv")
                 .exchange()
