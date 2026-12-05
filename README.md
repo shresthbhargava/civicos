@@ -225,10 +225,10 @@ All are environment variables.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `CIVICOS_CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated site addresses allowed to call the API from a browser. Exact matches: scheme and host, no trailing slash. |
+| `CIVICOS_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,https://the-civic-record.vercel.app` | Comma-separated site addresses allowed to call the API from a browser. Exact matches: scheme and host, no trailing slash. |
 | `CIVICOS_DEMO_ADMIN_PASSWORD` | empty (no demo admin) | Creates the admin `admin@demo.civicos.test` at startup. See below. |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local docker-compose database | PostgreSQL connection |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection; search and RTI drafting use the cache |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection; used as a cache only; without it search still works, from the database |
 | `GROQ_API_KEY` | empty | Search tier 3 and RTI questions |
 | `NEWSDATA_API_KEY` | empty | News fetching |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka brokers (see the note below) |
