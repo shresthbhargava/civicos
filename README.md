@@ -232,13 +232,13 @@ All are environment variables.
 | `GROQ_API_KEY` | empty | Search tier 3 and RTI questions |
 | `NEWSDATA_API_KEY` | empty | News fetching |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka brokers (see the note below) |
-| `OLLAMA_URL` | `http://localhost:11434` | Embeddings for search tier 2, which is currently broken (known bug): with Ollama reachable, a search without a keyword match returns `500`, so leave Ollama off |
+| `OLLAMA_URL` | `http://localhost:11434` | Embeddings for search tier 2, used when no keyword matches. Without Ollama the tier is skipped. Tested with a stand-in model, not a real one |
 
 **A hosted deployment must set `CIVICOS_CORS_ALLOWED_ORIGINS` here and `VITE_API_BASE` in the frontend build, or the site cannot reach the backend.**
 
 **Demo admin.** The password must be at least 10 characters and at most 72 bytes; otherwise the application fails to start while the account does not yet exist. An existing account is never changed: changing the variable later does not change the password, and if someone has already registered that email, they are not promoted and no admin is created.
 
-**Kafka.** Set `SPRING_KAFKA_BOOTSTRAP_SERVERS`. The `kafka:` block in `application.yaml` sits outside `spring:`, so it is not read, and neither is the `KAFKA_BOOTSTRAP_SERVERS` variable it mentions.
+**Kafka.** Optional: it only records search analytics, and searches do not wait for it. Set `SPRING_KAFKA_BOOTSTRAP_SERVERS` to your brokers to use it.
 
 ### Tests
 
