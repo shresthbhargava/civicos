@@ -46,14 +46,22 @@ class OutcomesApiTest extends AbstractIntegrationTest {
                 .expectBody(JsonNode.class).returnResult().getResponseBody().path("data");
     }
 
+    /** Each complaint from a different person. */
+    private void trackByDifferentPeople(String state, Integer... daysToResolve) {
+        for (Integer days : daysToResolve) {
+            track(tokenFor(Role.CITIZEN), state, 40, days);
+        }
+    }
+
+    private static String newState(String name) {
+        return name + " " + UUID.randomUUID().toString().substring(0, 6);
+    }
+
     // Totals only, open to everyone, and never anything that points to a person
     @Test
     void totals_needNoSignIn_andShowNoPersonalDetail() {
-        String state = "Outcome State " + UUID.randomUUID().toString().substring(0, 6);
-        String token = tokenFor(Role.CITIZEN);
-        for (Integer days : new Integer[]{2, 4, 9, 20, 30, null, null}) {
-            track(token, state, 40, days);
-        }
+        String state = newState("Outcome State");
+        trackByDifferentPeople(state, 2, 4, 9, 20, 30, null, null);
 
         JsonNode totals = outcomes(state);
 
@@ -63,14 +71,11 @@ class OutcomesApiTest extends AbstractIntegrationTest {
         assertThat(totals.toString()).doesNotContain("@x.test").doesNotContain("R-").doesNotContain("Jal Board");
     }
 
-    // With only a few, a total would describe one person's complaint
+    // With only a few people, a total would describe one person's complaint
     @Test
-    void fewerThanFive_showsNoTotals() {
-        String state = "Small State " + UUID.randomUUID().toString().substring(0, 6);
-        String token = tokenFor(Role.CITIZEN);
-        for (int i = 0; i < 4; i++) {
-            track(token, state, 10, 3);
-        }
+    void fewerThanFivePeople_showsNoTotals() {
+        String state = newState("Small State");
+        trackByDifferentPeople(state, 3, 3, 3, 3);
 
         JsonNode totals = outcomes(state);
 
@@ -79,18 +84,32 @@ class OutcomesApiTest extends AbstractIntegrationTest {
         assertThat(totals.path("minimum").asInt()).isEqualTo(5);
     }
 
+    // One account padding a state with its own entries must not unlock a stranger's outcome
     @Test
-    void fewerThanFiveResolved_showsCountsButNoMedian() {
-        String state = "Slow State " + UUID.randomUUID().toString().substring(0, 6);
-        String token = tokenFor(Role.CITIZEN);
-        for (Integer days : new Integer[]{3, null, null, null, null, null}) {
-            track(token, state, 10, days);
+    void oneAccountWithManyComplaints_showsNoTotals() {
+        String state = newState("Padded State");
+        trackByDifferentPeople(state, 3);
+        String padder = tokenFor(Role.CITIZEN);
+        for (int i = 0; i < 6; i++) {
+            track(padder, state, 10, i % 2 == 0 ? 1 : null);
         }
 
         JsonNode totals = outcomes(state);
 
+        assertThat(totals.has("tracked")).isFalse();
+        assertThat(totals.has("resolved")).isFalse();
+    }
+
+    // Who resolved what stays hidden until enough different people have marked one resolved
+    @Test
+    void fewerThanFivePeopleResolved_showsOnlyTheTrackedCount() {
+        String state = newState("Slow State");
+        trackByDifferentPeople(state, 3, null, null, null, null, null);
+
+        JsonNode totals = outcomes(state);
+
         assertThat(totals.path("tracked").asInt()).isEqualTo(6);
-        assertThat(totals.path("resolved").asInt()).isEqualTo(1);
+        assertThat(totals.has("resolved")).isFalse();
         assertThat(totals.has("medianDays")).isFalse();
     }
 }
