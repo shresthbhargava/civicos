@@ -35,6 +35,7 @@ public class SecurityConfig {
             "/api/v1/incidents/**",
             "/api/v1/departments/**",
             "/api/v1/news/latest",
+            "/api/v1/outcomes",
             "/api/v1/news/edition/today",
             "/api/v1/projects/**",
             "/api/v1/fiscal-health/**",

@@ -35,6 +35,14 @@ public class TrackedComplaintController {
                 .body(ApiResponse.success(service.add(user.id(), body), request));
     }
 
+    @PatchMapping("/{id}")
+    public ApiResponse<TrackedComplaintView> resolve(@PathVariable Long id,
+                                                     @RequestBody TrackedComplaintResolution body,
+                                                     @AuthenticationPrincipal AuthUser user,
+                                                     HttpServletRequest request) {
+        return ApiResponse.success(service.resolve(user.id(), id, body), request);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
         service.remove(user.id(), id);

@@ -3,6 +3,7 @@ package com.civicos.platform.domain.tracking;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +18,11 @@ public class TrackedComplaintService {
     private static final int MAX_PER_USER = 100;
     private static final int MAX_LIMIT_HOURS = 24 * 365;
 
+    /** Below this many complaints (or resolutions), a total could describe one person's complaint. */
+    static final int MINIMUM_FOR_TOTALS = 5;
+
     private final TrackedComplaintRepository complaints;
+    private final JdbcTemplate jdbc;
 
     @Transactional(readOnly = true)
     public List<TrackedComplaintView> list(Long userId) {
@@ -48,6 +53,40 @@ public class TrackedComplaintService {
                 .filedOn(filedOn)
                 .limitHours(limit)
                 .build()));
+    }
+
+    @Transactional
+    public TrackedComplaintView resolve(Long userId, Long id, TrackedComplaintResolution request) {
+        TrackedComplaint found = complaints.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new CivicOSException(ErrorCode.RESOURCE_NOT_FOUND));
+        LocalDate resolvedOn = request == null ? null : request.resolvedOn();
+        if (resolvedOn != null && (resolvedOn.isBefore(found.getFiledOn())
+                || resolvedOn.isAfter(LocalDate.now().plusDays(1)))) {
+            throw invalid("Give the date it was resolved: not before you complained, and not in the future");
+        }
+        found.setResolvedOn(resolvedOn);
+        return TrackedComplaintView.of(found);
+    }
+
+    /** Totals for one state, with counts held back where they could point to one person's complaint. */
+    @Transactional(readOnly = true)
+    public OutcomeView outcomes(String state) {
+        String name = state == null ? "" : state.strip();
+        return jdbc.queryForObject("""
+                SELECT count(*) AS tracked,
+                       count(resolved_on) AS resolved,
+                       percentile_disc(0.5) WITHIN GROUP (ORDER BY resolved_on - filed_on)
+                           FILTER (WHERE resolved_on IS NOT NULL) AS median_days
+                FROM tracked_complaints WHERE state = ?
+                """, (row, n) -> {
+            int tracked = row.getInt("tracked");
+            int resolved = row.getInt("resolved");
+            if (tracked < MINIMUM_FOR_TOTALS) {
+                return new OutcomeView(name, null, null, null, MINIMUM_FOR_TOTALS);
+            }
+            Integer median = resolved < MINIMUM_FOR_TOTALS ? null : row.getInt("median_days");
+            return new OutcomeView(name, tracked, resolved, median, MINIMUM_FOR_TOTALS);
+        }, name);
     }
 
     @Transactional
