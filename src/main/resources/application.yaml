@@ -92,7 +92,7 @@ management:
   health:
     # Report Redis only when it is in use, so a missing cache server does not mark the site as down
     redis:
-      enabled: ${CIVICOS_REDIS_ENABLED:false}
+      enabled: ${civicos.redis.enabled:false}
   endpoint:
     health:
       show-details: when-authorized

@@ -18,7 +18,7 @@ public class TrackedComplaintService {
     private static final int MAX_PER_USER = 100;
     private static final int MAX_LIMIT_HOURS = 24 * 365;
 
-    /** Below this many complaints (or resolutions), a total could describe one person's complaint. */
+    /** Below this many different people tracking (or resolving), a total could describe one person's complaint. */
     static final int MINIMUM_FOR_TOTALS = 5;
 
     private final TrackedComplaintRepository complaints;
@@ -75,17 +75,22 @@ public class TrackedComplaintService {
         return jdbc.queryForObject("""
                 SELECT count(*) AS tracked,
                        count(resolved_on) AS resolved,
+                       count(DISTINCT user_id) AS people,
+                       count(DISTINCT user_id) FILTER (WHERE resolved_on IS NOT NULL) AS people_resolved,
                        percentile_disc(0.5) WITHIN GROUP (ORDER BY resolved_on - filed_on)
                            FILTER (WHERE resolved_on IS NOT NULL) AS median_days
                 FROM tracked_complaints WHERE state = ?
                 """, (row, n) -> {
-            int tracked = row.getInt("tracked");
-            int resolved = row.getInt("resolved");
-            if (tracked < MINIMUM_FOR_TOTALS) {
+            // Thresholds count people, not rows: one account adding entries must not unlock a stranger's
+            if (row.getInt("people") < MINIMUM_FOR_TOTALS) {
                 return new OutcomeView(name, null, null, null, MINIMUM_FOR_TOTALS);
             }
-            Integer median = resolved < MINIMUM_FOR_TOTALS ? null : row.getInt("median_days");
-            return new OutcomeView(name, tracked, resolved, median, MINIMUM_FOR_TOTALS);
+            int tracked = row.getInt("tracked");
+            if (row.getInt("people_resolved") < MINIMUM_FOR_TOTALS) {
+                return new OutcomeView(name, tracked, null, null, MINIMUM_FOR_TOTALS);
+            }
+            return new OutcomeView(name, tracked, row.getInt("resolved"), row.getInt("median_days"),
+                    MINIMUM_FOR_TOTALS);
         }, name);
     }
 
