@@ -2,6 +2,7 @@ package com.civicos.platform.common.kafka;
 
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class SearchEventProducer {
     private static final int QUEUE_SIZE = 100;
 
     private final KafkaTemplate<String, SearchEvent> kafkaTemplate;
+    private final boolean enabled;
     private final ExecutorService sender = new ThreadPoolExecutor(
             1, 1, 0, TimeUnit.MILLISECONDS,
             new ArrayBlockingQueue<>(QUEUE_SIZE),
@@ -33,12 +35,17 @@ public class SearchEventProducer {
             },
             new ThreadPoolExecutor.DiscardPolicy());
 
-    public SearchEventProducer(KafkaTemplate<String, SearchEvent> kafkaTemplate) {
+    /** Kafka is opt-in (CIVICOS_KAFKA_ENABLED): production runs without a broker. */
+    public SearchEventProducer(KafkaTemplate<String, SearchEvent> kafkaTemplate,
+                               @Value("${civicos.kafka.enabled:false}") boolean enabled) {
         this.kafkaTemplate = kafkaTemplate;
+        this.enabled = enabled;
     }
 
     public void publishSearchEvent(SearchEvent event) {
-        sender.execute(() -> send(event));
+        if (enabled) {
+            sender.execute(() -> send(event));
+        }
     }
 
     private void send(SearchEvent event) {

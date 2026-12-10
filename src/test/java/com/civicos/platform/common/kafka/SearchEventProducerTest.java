@@ -12,7 +12,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SearchEventProducerTest {
@@ -30,7 +32,7 @@ class SearchEventProducerTest {
             broker.await();
             return new CompletableFuture<>();
         });
-        SearchEventProducer producer = new SearchEventProducer(kafka);
+        SearchEventProducer producer = new SearchEventProducer(kafka, true);
         SearchEvent event = SearchEvent.builder().query("water").build();
 
         try {
@@ -46,5 +48,15 @@ class SearchEventProducerTest {
         } finally {
             broker.countDown();
         }
+    }
+
+    // Production has no broker: with Kafka switched off, nothing is sent or retried
+    @Test
+    void switchedOff_neverTouchesKafka() {
+        SearchEventProducer producer = new SearchEventProducer(kafka, false);
+
+        producer.publishSearchEvent(SearchEvent.builder().query("water").build());
+
+        verify(kafka, after(300).never()).send(anyString(), anyString(), any());
     }
 }
