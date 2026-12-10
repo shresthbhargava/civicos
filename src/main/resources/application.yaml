@@ -89,6 +89,10 @@ management:
       exposure:
         include: health,info,metrics,prometheus
       base-path: /actuator
+  health:
+    # Report Redis only when it is in use, so a missing cache server does not mark the site as down
+    redis:
+      enabled: ${CIVICOS_REDIS_ENABLED:false}
   endpoint:
     health:
       show-details: when-authorized
@@ -104,6 +108,11 @@ info:
     version: 0.1.0
 
 civicos:
+  # Optional services, off unless their server exists. Without them the site runs on Postgres alone.
+  redis:
+    enabled: ${CIVICOS_REDIS_ENABLED:false}
+  kafka:
+    enabled: ${CIVICOS_KAFKA_ENABLED:false}
   auth:
     token-ttl: PT12H
   cors:

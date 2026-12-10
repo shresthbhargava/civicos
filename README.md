@@ -210,7 +210,7 @@ SELECT * FROM accountability_chain ORDER BY depth ASC
 git clone https://gitlab.com/shresthbhargava/civic-record.git
 cd civic-record
 
-# Start PostgreSQL, Redis and Kafka (the app's defaults point at these)
+# Start PostgreSQL (and, if you switch them on, Redis and Kafka)
 docker-compose up -d
 
 # Run on http://localhost:8080
@@ -228,17 +228,19 @@ All are environment variables.
 | `CIVICOS_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,https://the-civic-record.vercel.app` | Comma-separated site addresses allowed to call the API from a browser. Exact matches: scheme and host, no trailing slash. |
 | `CIVICOS_DEMO_ADMIN_PASSWORD` | empty (no demo admin) | Creates the admin `admin@demo.civicos.test` at startup. See below. |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local docker-compose database | PostgreSQL connection |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection; used as a cache only; without it search still works, from the database |
+| `CIVICOS_REDIS_ENABLED` | `false` | Cache reads in Redis. Off, reads go straight to PostgreSQL and the health check ignores Redis |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_SSL` | `localhost`, `6379`, empty, `false` | Redis connection, used only when `CIVICOS_REDIS_ENABLED=true` |
 | `GROQ_API_KEY` | empty | Search tier 3 and RTI questions |
 | `NEWSDATA_API_KEY` | empty | News fetching |
-| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka brokers (see the note below) |
+| `CIVICOS_KAFKA_ENABLED` | `false` | Record search analytics in Kafka (see the note below) |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka brokers, used only when `CIVICOS_KAFKA_ENABLED=true` |
 | `OLLAMA_URL` | `http://localhost:11434` | Embeddings for search tier 2, used when no keyword matches. Without Ollama the tier is skipped. Tested with a stand-in model, not a real one |
 
 **A hosted deployment must set `CIVICOS_CORS_ALLOWED_ORIGINS` here and `VITE_API_BASE` in the frontend build, or the site cannot reach the backend.**
 
 **Demo admin.** The password must be at least 10 characters and at most 72 bytes; otherwise the application fails to start while the account does not yet exist. An existing account is never changed: changing the variable later does not change the password, and if someone has already registered that email, they are not promoted and no admin is created.
 
-**Kafka.** Optional: it only records search analytics, and searches do not wait for it. Set `SPRING_KAFKA_BOOTSTRAP_SERVERS` to your brokers to use it.
+**Redis and Kafka are off by default**, so a deployment needs only PostgreSQL. Kafka only records search analytics, and searches never wait for it. To use either, set its `CIVICOS_..._ENABLED` variable to `true` and point it at your server.
 
 ### Tests
 
