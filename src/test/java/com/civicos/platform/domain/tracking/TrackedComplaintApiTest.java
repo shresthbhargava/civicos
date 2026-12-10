@@ -108,6 +108,48 @@ class TrackedComplaintApiTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void owner_marksResolved_andCanReopen() {
+        String owner = tokenFor(Role.CITIZEN);
+        long id = call(HttpMethod.POST, URI, owner, complaint()).data().path("id").asLong();
+        String today = LocalDate.now().toString();
+
+        Reply resolved = call(HttpMethod.PATCH, URI + "/" + id, owner, Map.of("resolvedOn", today));
+        String listed = call(HttpMethod.GET, URI, owner, null).data().get(0).path("resolvedOn").asText();
+        Map<String, Object> reopen = new HashMap<>();
+        reopen.put("resolvedOn", null);
+        Reply reopened = call(HttpMethod.PATCH, URI + "/" + id, owner, reopen);
+
+        assertThat(resolved.status()).isEqualTo(200);
+        assertThat(resolved.data().path("resolvedOn").asText()).isEqualTo(today);
+        assertThat(listed).isEqualTo(today);
+        assertThat(reopened.status()).isEqualTo(200);
+        assertThat(reopened.data().has("resolvedOn")).isFalse();
+    }
+
+    @Test
+    void resolvedDate_mustFallBetweenFilingAndToday() {
+        String owner = tokenFor(Role.CITIZEN);
+        long id = call(HttpMethod.POST, URI, owner, complaint()).data().path("id").asLong();
+
+        for (String date : List.of(LocalDate.now().minusDays(10).toString(),
+                LocalDate.now().plusDays(5).toString(), "not-a-date")) {
+            assertThat(call(HttpMethod.PATCH, URI + "/" + id, owner, Map.of("resolvedOn", date)).status())
+                    .as(date).isEqualTo(400);
+        }
+    }
+
+    @Test
+    void anotherUser_cannotMarkResolved() {
+        String owner = tokenFor(Role.CITIZEN);
+        long id = call(HttpMethod.POST, URI, owner, complaint()).data().path("id").asLong();
+        String other = tokenFor(Role.CITIZEN);
+
+        assertThat(call(HttpMethod.PATCH, URI + "/" + id, other, Map.of("resolvedOn", LocalDate.now().toString()))
+                .status()).isEqualTo(404);
+        assertThat(call(HttpMethod.GET, URI, owner, null).data().get(0).has("resolvedOn")).isFalse();
+    }
+
+    @Test
     void demoReportingTables_areGone() {
         assertThat(jdbc.queryForList("""
                 SELECT tablename FROM pg_tables

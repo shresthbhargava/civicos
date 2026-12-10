@@ -41,4 +41,11 @@ public class TrackedComplaint {
 
     @Column(name = "limit_hours")
     private Integer limitHours;
+
+    @Column(name = "resolved_on")
+    private LocalDate resolvedOn;
+
+    void setResolvedOn(LocalDate resolvedOn) {
+        this.resolvedOn = resolvedOn;
+    }
 }
