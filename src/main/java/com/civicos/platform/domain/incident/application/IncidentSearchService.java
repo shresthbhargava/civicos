@@ -228,7 +228,7 @@ public class IncidentSearchService {
     }
     private List<Object[]> llmFallback(String query, String stateCode) {
         try {
-            Optional<IncidentCategory> categoryOpt = llmClassificationService.classify(query, stateCode);
+            Optional<IncidentCategory> categoryOpt = llmClassificationService.classify(query);
             if (categoryOpt.isEmpty()) return List.of();
 
             IncidentCategory category = categoryOpt.get();

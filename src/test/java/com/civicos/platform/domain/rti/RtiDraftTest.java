@@ -13,7 +13,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // A blank key keeps the test on template questions, whatever the machine's environment holds
-@TestPropertySource(properties = "groq.api-key=")
+@TestPropertySource(properties = "civicos.ai.api-key=")
 class RtiDraftTest extends AbstractIntegrationTest {
 
     @Autowired

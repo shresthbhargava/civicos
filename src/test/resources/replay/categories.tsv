@@ -1,0 +1,51 @@
+# CivicOS incident_categories at flyway version 37, in id order. Exported 2026-12-15 for the classification replay.
+code	name	description
+EXAM_IRREGULARITY	Examination Irregularity	Covers exam leaks, malpractice, paper irregularities in centrally conducted examinations
+UNIVERSITY_FUNDING	University Funding Dispute	Issues related to university grants, scholarship disbursement, and UGC regulation
+WATER_SUPPLY_FAILURE	Water Supply Failure	Covers water supply disruptions, contamination, non-functional taps, tanker delays, and infrastructure failures
+ELECTRICITY_FAILURE	Electricity Supply Failure	Power outages, voltage fluctuations, billing disputes
+FOOD_SAFETY_VIOLATION	Food Safety Violation	Adulterated food, misleading labels, unhygienic conditions
+HEALTH_SERVICE_FAILURE	Health Service Failure	Government hospital negligence, medicine shortage, doctor absence
+ROAD_DAMAGE	Road Infrastructure Damage	Potholes, damaged highways, bridge issues, road maintenance failures
+POWER_FAILURE	Electricity/Power Failure	Power outages, voltage issues, transformer failures, billing disputes
+FOOD_SAFETY	Food Safety/Adulteration	Food adulteration, unsafe products, restaurant hygiene, FSSAI violations
+HEALTHCARE_ISSUE	Hospital/Healthcare Negligence	Hospital negligence, overcharging, medicine shortages, treatment denial
+HOUSING_ISSUE	Housing/RERA Complaint	Builder delays, RERA violations, flat quality, illegal construction
+POLLUTION	Air Pollution	Industrial pollution, air quality, noise pollution, environmental violations
+CORRUPTION	Corruption/Bribery	Bribery demands, corruption in public services, fund misappropriation
+CONSUMER_ISSUE	Consumer Complaint	Defective products, service deficiencies, e-commerce disputes, warranty violations
+CYBERCRIME	Cyber Crime	Online fraud, phishing, identity theft, social media harassment
+PENSION_ISSUE	Pension/Social Security	PF withdrawal delays, pension disbursement, EPFO issues
+TELECOM_ISSUE	Telecom Issues	Network outages, billing disputes, call drops, broadband failures
+WASTE_MANAGEMENT	Waste Management	Garbage collection, drainage blockage, open dumping, sanitation
+SCHOOL_EDUCATION	School Education	School infrastructure, teacher shortage, admission violations, fee issues
+POLICE_LAW_ORDER	Police and Law Order Issues	Complaints related to police inaction, FIR refusal, corruption, law and order, and public safety.
+PUBLIC_TRANSPORT	Public Transport Issues	Issues with bus services, metro, auto-rickshaws, taxis, fare disputes, and safety.
+BANKING_FRAUD	Banking Fraud and Financial Scam	Banking fraud, UPI scams, loan harassment, ATM issues, and financial irregularities.
+EMPLOYMENT_ISSUE	Employment and Recruitment Issues	Government recruitment scams, job frauds, salary delays, and labour rights.
+LAND_AGRICULTURE	Land and Agriculture Issues	Land acquisition, farmer distress, crop damage, MSP, land records, and agricultural services.
+WOMEN_SAFETY	Women Safety and Harassment	Women harassment, domestic violence, workplace harassment, stalking, and gender discrimination.
+TAX_ISSUE	Tax and GST Issues	Income tax, GST refunds, tax assessments, and revenue department issues.
+PASSPORT_IDENTITY	Passport and Identity Documents	Passport delays, Aadhaar issues, voter ID, and identity document problems.
+MUNICIPAL_SERVICES	Municipal and Civic Services	Street lights, drainage, garbage, stray animals, noise, and municipal infrastructure.
+FUEL_LPG	Fuel, LPG and Petroleum Issues	LPG supply, fuel prices, petrol pump fraud, and CNG issues.
+ENVIRONMENT_FOREST	Environment and Forest Issues	Tree cutting, forest encroachment, wildlife, pollution, and environmental violations.
+PDS_RATION	Public Distribution System Issues	Ration cards, PDS supplies, food grain distribution, and subsidy schemes.
+CASTE_CERTIFICATE	Caste Certificate and Reservation Issues	Caste certificate delays, reservation disputes, and social justice issues.
+RAILWAY_ISSUE	Railway Service Issues	Train services, cleanliness, safety, ticketing, and railway infrastructure.
+HIGHER_EDUCATION	Higher Education and University Issues	University administration, degrees, research, and higher education infrastructure.
+INSURANCE_ISSUE	Insurance Grievance	Complaints related to life insurance, health insurance, motor insurance claim rejections, delays, or policy disputes.
+PDS_ISSUE	Public Distribution System	Issues with ration shops, food grain distribution, PDS cards, subsidy distribution under NFSA.
+STREET_LIGHTING	Street Lighting	Non-functional or missing street lights in public areas, roads, parks, and residential areas.
+NOISE_POLLUTION	Noise Pollution	Excessive noise from construction, loudspeakers, traffic, industries, or public events.
+STRAY_ANIMAL	Stray Animal Menace	Issues related to stray dogs, cattle on roads, or animal cruelty/neglect.
+CERTIFICATE_ISSUE	Certificate and Document Issuance	Delays, corruption, or denial in issuance of certificates: caste, income, domicile, birth, death, marriage.
+FLOOD_DISASTER	Flood and Disaster Management	Flood relief, disaster response, dam management, and natural disaster preparedness issues.
+CONSUMER_PROTECTION	Consumer Protection	Product defects, service deficiencies, unfair trade practices, and consumer rights violations.
+SENIOR_CITIZEN	Senior Citizen Welfare	Issues related to pension, healthcare, elder abuse, and social security for senior citizens.
+DISABILITY_ISSUE	Disability Rights and Access	Accessibility barriers, disability certificate delays, and denial of rights under RPwD Act 2016.
+LEGAL_SYSTEM	Court and Legal System	Issues related to case delays, access to justice, legal aid, and judicial accountability.
+DRUG_ABUSE	Drug and Substance Abuse	Issues related to drug trafficking, substance abuse, rehabilitation, and NDPS Act enforcement.
+MINIMUM_WAGE	Minimum Wage and Labour Rights	Issues related to unpaid wages, minimum wage violations, overtime, and worker exploitation.
+PARK_RECREATION	Public Park and Recreation	Maintenance, access, and encroachment of public parks, playgrounds, and recreational spaces.
+FIRE_SAFETY	Fire Safety	Fire safety violations, lack of fire equipment, and fire emergency response issues.

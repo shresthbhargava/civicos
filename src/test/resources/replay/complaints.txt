@@ -1,0 +1,187 @@
+# Complaints for the classification replay. Written for this test, not real traffic.
+# Each topic has three versions: o = original, p = reworded, h = Hinglish. r = an exact repeat of o.
+# "accepted" lists every category code that is a right answer: some CivicOS categories overlap
+# (POWER_FAILURE and ELECTRICITY_FAILURE, PDS_ISSUE and PDS_RATION, ...).
+# topic | kind | accepted | complaint
+g01 | o | ROAD_DAMAGE | There is a huge pothole on the main road near the bus stop and bikes keep falling in it
+g01 | p | ROAD_DAMAGE | Big crater on the main road near the bus stand, two-wheelers are skidding into it
+g01 | h | ROAD_DAMAGE | Bus stop ke paas main road pe bahut bada gaddha hai, bike wale gir rahe hain
+g01 | r | ROAD_DAMAGE | There is a huge pothole on the main road near the bus stop and bikes keep falling in it
+g02 | o | WATER_SUPPLY_FAILURE | No water supply in our colony for the last three days
+g02 | p | WATER_SUPPLY_FAILURE | Our area has not received any tap water since three days
+g02 | h | WATER_SUPPLY_FAILURE | Teen din se hamare mohalle mein paani nahi aa raha
+g03 | o | WATER_SUPPLY_FAILURE | Tap water is coming yellow and smells bad
+g03 | p | WATER_SUPPLY_FAILURE | The water from our taps is muddy and has a foul smell
+g03 | h | WATER_SUPPLY_FAILURE | Nal se peela aur badbudar paani aa raha hai
+g04 | o | POWER_FAILURE,ELECTRICITY_FAILURE | Power cut in the whole area since last night
+g04 | p | POWER_FAILURE,ELECTRICITY_FAILURE | Electricity has been gone in our locality since yesterday night
+g04 | h | POWER_FAILURE,ELECTRICITY_FAILURE | Kal raat se pure mohalle mein light nahi hai
+g04 | r | POWER_FAILURE,ELECTRICITY_FAILURE | Power cut in the whole area since last night
+g05 | o | STREET_LIGHTING,MUNICIPAL_SERVICES | Street lights on our lane have not worked for a month and it is unsafe at night
+g05 | p | STREET_LIGHTING,MUNICIPAL_SERVICES | All the street lamps in our gali are off for weeks, very dark and unsafe at night
+g05 | h | STREET_LIGHTING,MUNICIPAL_SERVICES | Hamari gali ki street light ek mahine se band hai, raat ko andhera rehta hai
+g06 | o | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Garbage has not been collected from our street for a week
+g06 | p | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Nobody has picked up the trash in our road for seven days and it is rotting
+g06 | h | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Ek hafte se kachra uthane koi nahi aaya
+g06 | r | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Garbage has not been collected from our street for a week
+g07 | o | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | The drain outside my house is blocked and sewage water is overflowing on the road
+g07 | p | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Sewer line choked near my home, dirty water flooding the street
+g07 | h | WASTE_MANAGEMENT,MUNICIPAL_SERVICES | Ghar ke bahar naali jam ho gayi hai, gutter ka paani sadak pe beh raha hai
+g08 | o | STRAY_ANIMAL,MUNICIPAL_SERVICES | Stray dogs in our society bit two children this week
+g08 | p | STRAY_ANIMAL,MUNICIPAL_SERVICES | A pack of street dogs attacked kids in our colony, two were bitten
+g08 | h | STRAY_ANIMAL,MUNICIPAL_SERVICES | Hamari society mein awara kutton ne do bachon ko kaat liya
+g08 | r | STRAY_ANIMAL,MUNICIPAL_SERVICES | Stray dogs in our society bit two children this week
+g09 | o | STRAY_ANIMAL | Cows sitting in the middle of the highway are causing accidents at night
+g09 | p | STRAY_ANIMAL | Stray cattle on the national highway lead to crashes after dark
+g09 | h | STRAY_ANIMAL | Highway ke beech mein gaayein baithi rehti hain, raat ko accident hote hain
+g10 | o | PDS_ISSUE,PDS_RATION | The ration shop dealer gives us less wheat than what is written on the card
+g10 | p | PDS_ISSUE,PDS_RATION | Our fair price shop owner is weighing out less grain than our ration card entitlement
+g10 | h | PDS_ISSUE,PDS_RATION | Ration wala card pe likhe se kam gehun deta hai
+g10 | r | PDS_ISSUE,PDS_RATION | The ration shop dealer gives us less wheat than what is written on the card
+g11 | o | PDS_ISSUE,PDS_RATION,CORRUPTION | The ration shop owner is asking 200 rupees extra to give rice
+g11 | p | PDS_ISSUE,PDS_RATION,CORRUPTION | Fair price shop dealer demands an extra 200 rupees before handing over rice
+g11 | h | PDS_ISSUE,PDS_RATION,CORRUPTION | Ration dukaan wala chawal dene ke 200 rupaye extra maang raha hai
+g12 | o | CORRUPTION | The RTO agent asked me for 3000 rupees bribe to pass my driving test
+g12 | p | CORRUPTION | An official at the transport office demanded 3000 rupees under the table for my driving licence
+g12 | h | CORRUPTION | RTO mein driving licence ke liye 3000 rupaye rishwat maang rahe hain
+g12 | r | CORRUPTION | The RTO agent asked me for 3000 rupees bribe to pass my driving test
+g13 | o | PASSPORT_IDENTITY | My passport application has been pending police verification for two months
+g13 | p | PASSPORT_IDENTITY | Police verification for my passport is stuck for over 60 days
+g13 | h | PASSPORT_IDENTITY | Do mahine se passport ka police verification pending hai
+g14 | o | PASSPORT_IDENTITY | Aadhaar address update rejected three times without any reason
+g14 | p | PASSPORT_IDENTITY | My request to change the address on Aadhaar keeps getting rejected with no explanation
+g14 | h | PASSPORT_IDENTITY | Aadhaar mein address update teen baar reject ho gaya, koi wajah nahi batayi
+g15 | o | CASTE_CERTIFICATE,CERTIFICATE_ISSUE | Tehsil office is delaying my caste certificate for six months
+g15 | p | CASTE_CERTIFICATE,CERTIFICATE_ISSUE | I applied for an SC certificate half a year ago and the tehsil still has not issued it
+g15 | h | CASTE_CERTIFICATE,CERTIFICATE_ISSUE | Tehsil wale chhe mahine se caste certificate nahi de rahe
+g15 | r | CASTE_CERTIFICATE,CERTIFICATE_ISSUE | Tehsil office is delaying my caste certificate for six months
+g16 | o | CERTIFICATE_ISSUE | Income certificate not issued even after 45 days of applying online
+g16 | p | CERTIFICATE_ISSUE | Applied for an income certificate on the portal 45 days back, still not received
+g16 | h | CERTIFICATE_ISSUE | Online apply kiye 45 din ho gaye, income certificate abhi tak nahi mila
+g17 | o | BANKING_FRAUD,CYBERCRIME | Someone called pretending to be from my bank and took 25000 rupees through UPI
+g17 | p | BANKING_FRAUD,CYBERCRIME | A fake bank caller tricked me into a UPI request and 25000 rupees left my account
+g17 | h | BANKING_FRAUD,CYBERCRIME | Bank ke naam se call aaya aur UPI se 25000 rupaye kat gaye
+g17 | r | BANKING_FRAUD,CYBERCRIME | Someone called pretending to be from my bank and took 25000 rupees through UPI
+g18 | o | CYBERCRIME,WOMEN_SAFETY | A fake Instagram account is posting my photos and sending abusive messages
+g18 | p | CYBERCRIME,WOMEN_SAFETY | Someone made a fake profile on Instagram with my pictures and is harassing me
+g18 | h | CYBERCRIME,WOMEN_SAFETY | Kisi ne meri photo leke fake Instagram account bana diya hai aur gande message bhej raha hai
+g19 | o | WOMEN_SAFETY | My neighbour beats his wife every night and she is scared to go to the police
+g19 | p | WOMEN_SAFETY | A woman next door is being assaulted by her husband daily and fears reporting it
+g19 | h | WOMEN_SAFETY | Padosi roz raat apni biwi ko maarta hai, woh police ke paas jaane se darti hai
+g20 | o | POLICE_LAW_ORDER | Police station refused to file an FIR for my stolen bike
+g20 | p | POLICE_LAW_ORDER | The cops would not register a complaint when my motorcycle was stolen
+g20 | h | POLICE_LAW_ORDER | Bike chori ho gayi par thane wale FIR nahi likh rahe
+g20 | r | POLICE_LAW_ORDER | Police station refused to file an FIR for my stolen bike
+g21 | o | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | No doctor was present at the government hospital emergency at night
+g21 | p | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | The emergency ward of the civil hospital had no doctor on duty last night
+g21 | h | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | Sarkari hospital ki emergency mein raat ko koi doctor nahi tha
+g22 | o | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | The primary health centre has no medicines for diabetes patients for weeks
+g22 | p | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | Our PHC has run out of diabetes medicine for several weeks
+g22 | h | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE | PHC mein kai hafton se sugar ki dawai nahi hai
+g23 | o | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE,CONSUMER_ISSUE,CONSUMER_PROTECTION | Private hospital charged us 2 lakh rupees for a simple surgery and refused to give a bill
+g23 | p | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE,CONSUMER_ISSUE,CONSUMER_PROTECTION | A private hospital billed 2 lakh for a minor operation and would not give an itemised bill
+g23 | h | HEALTHCARE_ISSUE,HEALTH_SERVICE_FAILURE,CONSUMER_ISSUE,CONSUMER_PROTECTION | Private hospital ne chhote operation ke 2 lakh liye aur bill bhi nahi diya
+g24 | o | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | The milk sold in our area is adulterated with water and detergent
+g24 | p | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | Local dairy milk is mixed with water and soap, kids are falling sick
+g24 | h | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | Hamare yahan doodh mein paani aur detergent milaya ja raha hai
+g24 | r | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | The milk sold in our area is adulterated with water and detergent
+g25 | o | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | Found a cockroach in food at a restaurant near the station
+g25 | p | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | There was a cockroach in my meal at an eatery by the railway station
+g25 | h | FOOD_SAFETY,FOOD_SAFETY_VIOLATION | Station ke paas restaurant ke khane mein cockroach nikla
+g26 | o | SCHOOL_EDUCATION | The government primary school in our village has only one teacher for 200 children
+g26 | p | SCHOOL_EDUCATION | Our village sarkari school runs with a single teacher for 200 students
+g26 | h | SCHOOL_EDUCATION | Gaon ke sarkari school mein 200 bachon ke liye sirf ek teacher hai
+g27 | o | SCHOOL_EDUCATION | Private school increased fees by 40 percent without any notice
+g27 | p | SCHOOL_EDUCATION | My son's private school hiked the fee by 40% overnight
+g27 | h | SCHOOL_EDUCATION | Private school ne bina bataye fees 40 percent badha di
+g27 | r | SCHOOL_EDUCATION | Private school increased fees by 40 percent without any notice
+g28 | o | EXAM_IRREGULARITY | The question paper of the state recruitment exam was leaked on Telegram before the exam
+g28 | p | EXAM_IRREGULARITY | State recruitment exam paper was circulating on Telegram a day before the test
+g28 | h | EXAM_IRREGULARITY | Bharti pariksha ka paper exam se pehle Telegram pe leak ho gaya
+g29 | o | UNIVERSITY_FUNDING,HIGHER_EDUCATION | My post-matric scholarship has not been credited for two years
+g29 | p | UNIVERSITY_FUNDING,HIGHER_EDUCATION | The university scholarship I am entitled to has not been paid for 2 years
+g29 | h | UNIVERSITY_FUNDING,HIGHER_EDUCATION | Do saal se scholarship ka paisa nahi aaya
+g30 | o | HIGHER_EDUCATION | University has not issued my degree certificate even a year after results
+g30 | p | HIGHER_EDUCATION | One year after the final results, the university still has not given me my degree
+g30 | h | HIGHER_EDUCATION | Result aaye ek saal ho gaya, university degree nahi de rahi
+g30 | r | HIGHER_EDUCATION | University has not issued my degree certificate even a year after results
+g31 | o | MINIMUM_WAGE,EMPLOYMENT_ISSUE | The contractor has not paid us wages for three months of construction work
+g31 | p | MINIMUM_WAGE,EMPLOYMENT_ISSUE | Our construction contractor owes us three months of salary
+g31 | h | MINIMUM_WAGE,EMPLOYMENT_ISSUE | Thekedar ne teen mahine ki mazdoori nahi di
+g32 | o | EMPLOYMENT_ISSUE | An agency took 50000 rupees promising a railway job and disappeared
+g32 | p | EMPLOYMENT_ISSUE | A placement agent collected 50000 rupees for a fake railway job offer and vanished
+g32 | h | EMPLOYMENT_ISSUE | Railway naukri ke naam pe 50000 rupaye leke agent bhaag gaya
+g33 | o | PENSION_ISSUE,SENIOR_CITIZEN | My father's old age pension has stopped coming for five months
+g33 | p | PENSION_ISSUE,SENIOR_CITIZEN | The monthly pension for my elderly father has not arrived in five months
+g33 | h | PENSION_ISSUE,SENIOR_CITIZEN | Papa ki budhapa pension paanch mahine se band hai
+g33 | r | PENSION_ISSUE,SENIOR_CITIZEN | My father's old age pension has stopped coming for five months
+g34 | o | PENSION_ISSUE | My PF withdrawal claim has been pending with EPFO for three months
+g34 | p | PENSION_ISSUE | EPFO has not settled my provident fund claim in over 90 days
+g34 | h | PENSION_ISSUE | EPFO mein PF nikalne ka claim teen mahine se atka hai
+g35 | o | FUEL_LPG | The gas agency is not delivering my LPG cylinder even after booking 15 days ago
+g35 | p | FUEL_LPG | Booked a cooking gas refill two weeks back and the agency still has not delivered
+g35 | h | FUEL_LPG | 15 din pehle booking ki thi, gas cylinder abhi tak nahi aaya
+g36 | o | FUEL_LPG,CONSUMER_ISSUE,CONSUMER_PROTECTION | Petrol pump is giving less fuel than the meter shows
+g36 | p | FUEL_LPG,CONSUMER_ISSUE,CONSUMER_PROTECTION | The fuel station is short-filling, the meter reading does not match what goes in the tank
+g36 | h | FUEL_LPG,CONSUMER_ISSUE,CONSUMER_PROTECTION | Petrol pump wale meter se kam petrol daal rahe hain
+g36 | r | FUEL_LPG,CONSUMER_ISSUE,CONSUMER_PROTECTION | Petrol pump is giving less fuel than the meter shows
+g37 | o | RAILWAY_ISSUE | The toilets in the sleeper coach of the train were filthy and had no water
+g37 | p | RAILWAY_ISSUE | Sleeper class washrooms on the train were dirty with no water at all
+g37 | h | RAILWAY_ISSUE | Train ke sleeper coach ke toilet bahut gande the aur paani nahi tha
+g38 | o | PUBLIC_TRANSPORT | City buses on route 42 do not stop at our stop and drivers are rude
+g38 | p | PUBLIC_TRANSPORT | Route 42 city buses skip our bus stop and the drivers misbehave
+g38 | h | PUBLIC_TRANSPORT | Route 42 ki bus hamare stop pe rukti nahi aur driver badtameezi karte hain
+g39 | o | HOUSING_ISSUE | Builder has delayed possession of our flat by four years
+g39 | p | HOUSING_ISSUE | Our apartment handover is four years late and the builder keeps giving excuses
+g39 | h | HOUSING_ISSUE | Builder ne flat ka possession chaar saal se latkaya hua hai
+g39 | r | HOUSING_ISSUE | Builder has delayed possession of our flat by four years
+g40 | o | NOISE_POLLUTION,POLLUTION | Loudspeakers at a nearby wedding hall play till 2 am every night
+g40 | p | NOISE_POLLUTION,POLLUTION | A marriage hall next to us blasts music past 2 in the morning daily
+g40 | h | NOISE_POLLUTION,POLLUTION | Paas ke shaadi hall mein roz raat 2 baje tak DJ bajta hai
+g41 | o | POLLUTION,ENVIRONMENT_FOREST | A factory near our village releases black smoke and people are coughing
+g41 | p | POLLUTION,ENVIRONMENT_FOREST | Thick black smoke from an industrial unit near our village is making people sick
+g41 | h | POLLUTION,ENVIRONMENT_FOREST | Gaon ke paas factory kaala dhuan chhodti hai, sabko khansi ho rahi hai
+g42 | o | ENVIRONMENT_FOREST | Hundreds of trees are being cut illegally in the reserved forest near our town
+g42 | p | ENVIRONMENT_FOREST | Illegal felling of many trees is going on in the protected forest by our town
+g42 | h | ENVIRONMENT_FOREST | Hamare shehar ke paas jungle mein gair-kanooni tareeke se ped kaate ja rahe hain
+g42 | r | ENVIRONMENT_FOREST | Hundreds of trees are being cut illegally in the reserved forest near our town
+g43 | o | FLOOD_DISASTER | Our village was flooded two weeks ago and no relief has reached us
+g43 | p | FLOOD_DISASTER | Floodwater hit our village a fortnight back and we have received no relief material
+g43 | h | FLOOD_DISASTER | Do hafte pehle gaon mein baadh aayi, abhi tak koi rahat nahi pahunchi
+g44 | o | LAND_AGRICULTURE,INSURANCE_ISSUE | Hailstorm destroyed my wheat crop and the crop insurance claim is not being paid
+g44 | p | LAND_AGRICULTURE,INSURANCE_ISSUE | My wheat was ruined by hail and the crop insurance company will not settle
+g44 | h | LAND_AGRICULTURE,INSURANCE_ISSUE | Olavrishti se gehun ki fasal barbaad ho gayi, fasal bima ka paisa nahi mil raha
+g45 | o | LAND_AGRICULTURE | Patwari is not correcting the wrong name in my land records
+g45 | p | LAND_AGRICULTURE | The village accountant refuses to fix the error in my land record entry
+g45 | h | LAND_AGRICULTURE | Patwari zameen ke record mein galat naam theek nahi kar raha
+g45 | r | LAND_AGRICULTURE | Patwari is not correcting the wrong name in my land records
+g46 | o | TELECOM_ISSUE | No mobile network in our village for a week
+g46 | p | TELECOM_ISSUE | Our village has had zero phone signal for seven days
+g46 | h | TELECOM_ISSUE | Ek hafte se gaon mein mobile network nahi hai
+g47 | o | INSURANCE_ISSUE | Health insurance company rejected my cashless claim without reason
+g47 | p | INSURANCE_ISSUE | My health insurer denied the cashless hospitalisation claim with no explanation
+g47 | h | INSURANCE_ISSUE | Health insurance company ne bina wajah cashless claim reject kar diya
+g48 | o | TAX_ISSUE | My GST refund has been pending for eight months
+g48 | p | TAX_ISSUE | GST refund still not processed after eight months
+g48 | h | TAX_ISSUE | Aath mahine se GST refund atka hua hai
+g48 | r | TAX_ISSUE | My GST refund has been pending for eight months
+g49 | o | CONSUMER_ISSUE,CONSUMER_PROTECTION | Online shopping site sent me a broken phone and is refusing a refund
+g49 | p | CONSUMER_ISSUE,CONSUMER_PROTECTION | E-commerce company delivered a damaged mobile and will not return my money
+g49 | h | CONSUMER_ISSUE,CONSUMER_PROTECTION | Online site ne toota phone bheja aur refund nahi de rahe
+g50 | o | FIRE_SAFETY | The coaching centre in our building has no fire exit and no extinguishers
+g50 | p | FIRE_SAFETY | A coaching institute in our complex has no emergency exit or fire extinguishers
+g50 | h | FIRE_SAFETY | Hamari building ke coaching centre mein na fire exit hai na extinguisher
+g51 | o | DISABILITY_ISSUE | Government office has no ramp and my wheelchair cannot enter
+g51 | p | DISABILITY_ISSUE | There is no wheelchair ramp at the government office so I cannot get inside
+g51 | h | DISABILITY_ISSUE | Sarkari daftar mein ramp nahi hai, wheelchair andar nahi jaa sakti
+g51 | r | DISABILITY_ISSUE | Government office has no ramp and my wheelchair cannot enter
+g52 | o | DRUG_ABUSE | Drugs are being sold openly near the college gate
+g52 | p | DRUG_ABUSE | Narcotics are being peddled outside the college entrance in broad daylight
+g52 | h | DRUG_ABUSE | College ke gate ke paas khule aam nasha bik raha hai
+g53 | o | LEGAL_SYSTEM | My property case has been pending in district court for nine years
+g53 | p | LEGAL_SYSTEM | A land dispute of mine is stuck in the district court for 9 years
+g53 | h | LEGAL_SYSTEM | Zila adalat mein mera zameen ka case nau saal se chal raha hai
+g54 | o | PARK_RECREATION,MUNICIPAL_SERVICES | The public park in our sector has broken swings and is full of garbage
+g54 | p | PARK_RECREATION,MUNICIPAL_SERVICES | Our sector's park has damaged play equipment and is littered everywhere
+g54 | h | PARK_RECREATION,MUNICIPAL_SERVICES | Sector ke park ke jhoole toote hain aur kachra bhara hai
+g54 | r | PARK_RECREATION,MUNICIPAL_SERVICES | The public park in our sector has broken swings and is full of garbage

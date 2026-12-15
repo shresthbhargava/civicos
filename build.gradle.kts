@@ -57,3 +57,11 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
+// Replays labelled complaints through an LLM gateway (Tollgate) and measures its cache.
+// See src/test/java/com/civicos/platform/tools/ClassificationReplay.java.
+tasks.register<JavaExec>("replayClassification") {
+    group = "verification"
+    description = "Replays labelled complaints through Tollgate and reports what its cache does."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.civicos.platform.tools.ClassificationReplay")
+}

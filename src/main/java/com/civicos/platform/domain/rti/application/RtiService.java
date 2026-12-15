@@ -1,50 +1,40 @@
 package com.civicos.platform.domain.rti.application;
 
+import com.civicos.platform.common.ai.AiChatClient;
 import com.civicos.platform.common.exception.CivicOSException;
 import com.civicos.platform.common.exception.ErrorCode;
 import com.civicos.platform.domain.department.domain.Department;
 import com.civicos.platform.domain.department.domain.DepartmentRepository;
 import com.civicos.platform.domain.incident.domain.IncidentCategory;
 import com.civicos.platform.domain.incident.domain.IncidentCategoryRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class RtiService {
 
-    private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-    private static final String MODEL = "llama-3.3-70b-versatile";
-
     private final DepartmentRepository departmentRepository;
     private final IncidentCategoryRepository categoryRepository;
-    private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
-
-    @Value("${groq.api-key:}")
-    private String groqApiKey;
+    private final AiChatClient ai;
+    private final String model;
 
     public RtiService(
             DepartmentRepository departmentRepository,
-            IncidentCategoryRepository categoryRepository) {
+            IncidentCategoryRepository categoryRepository,
+            AiChatClient ai,
+            @Value("${civicos.ai.rti-model}") String model) {
         this.departmentRepository = departmentRepository;
         this.categoryRepository = categoryRepository;
-        this.objectMapper = new ObjectMapper();
-        this.httpClient = HttpClient.newHttpClient();
+        this.ai = ai;
+        this.model = model;
     }
 
     public RtiResponse generateRti(RtiRequest request) {
@@ -71,66 +61,43 @@ public class RtiService {
     }
 
     private List<String> generateQuestions(IncidentCategory category, Department department, String stateCode) {
-        if (groqApiKey == null || groqApiKey.isBlank()) {
-            log.info("Groq API key not set, using template questions");
+        if (!ai.isConfigured()) {
+            log.info("AI API key not set, using template questions");
             return generateFallbackQuestions(category, department);
         }
 
-        try {
-            String prompt = String.format("""
-                    You are an RTI (Right to Information) expert in India. Generate exactly 4 specific, actionable questions for an RTI application.
-                    
-                    Department: %s
-                    Issue: %s — %s
-                    State: %s
-                    
-                    Rules:
-                    - Questions must seek specific documents, records, data, or statistics
-                    - Each question should be one clear sentence
-                    - Number each question (1., 2., 3., 4.)
-                    - Do NOT add any intro or outro text, only the numbered questions
-                    - Questions should be legally sound under the RTI Act 2005
-                    """, department.getName(), category.getName(),
-                    category.getDescription() != null ? category.getDescription() : "",
-                    stateCode != null ? stateCode : "India");
+        String prompt = String.format("""
+                You are an RTI (Right to Information) expert in India. Generate exactly 4 specific, actionable questions for an RTI application.
+                
+                Department: %s
+                Issue: %s — %s
+                State: %s
+                
+                Rules:
+                - Questions must seek specific documents, records, data, or statistics
+                - Each question should be one clear sentence
+                - Number each question (1., 2., 3., 4.)
+                - Do NOT add any intro or outro text, only the numbered questions
+                - Questions should be legally sound under the RTI Act 2005
+                """, department.getName(), category.getName(),
+                category.getDescription() != null ? category.getDescription() : "",
+                stateCode != null ? stateCode : "India");
 
-            Map<String, Object> body = Map.of(
-                    "model", MODEL,
-                    "messages", List.of(
-                            Map.of("role", "system", "content", "You are an RTI expert. Output only numbered questions."),
-                            Map.of("role", "user", "content", prompt)
-                    ),
-                    "temperature", 0.3,
-                    "max_tokens", 500
-            );
-
-            HttpRequest httpRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(GROQ_URL))
-                    .header("Content-Type", "application/json")
-                    .header("Authorization", "Bearer " + groqApiKey)
-                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() != 200) {
-                log.warn("Groq API returned status {} for RTI questions", response.statusCode());
-                return generateFallbackQuestions(category, department);
-            }
-
-            JsonNode root = objectMapper.readTree(response.body());
-            String content = root.path("choices").path(0).path("message").path("content").asText("");
-
-            return Arrays.stream(content.split("\n"))
-                    .map(line -> line.replaceAll("^\\d+\\.\\s*", "").trim())
-                    .filter(line -> line.length() > 10)
-                    .limit(4)
-                    .collect(Collectors.toList());
-
-        } catch (Exception e) {
-            log.warn("Groq RTI question generation failed, using templates: {}", e.getMessage());
+        // Temperature 0: the same department, issue and state get the same questions, and an LLM
+        // cache can reuse them. 1500 tokens leaves room for a reasoning model to think first.
+        List<String> questions = ai.complete(model, "You are an RTI expert. Output only numbered questions.",
+                        prompt, 0.0, 1500)
+                .map(content -> Arrays.stream(content.split("\n"))
+                        .map(line -> line.replaceAll("^\\d+\\.\\s*", "").trim())
+                        .filter(line -> line.length() > 10)
+                        .limit(4)
+                        .collect(Collectors.toList()))
+                .orElse(List.of());
+        if (questions.isEmpty()) {
+            log.warn("AI gave no RTI questions, using templates");
             return generateFallbackQuestions(category, department);
         }
+        return questions;
     }
 
     private List<String> generateFallbackQuestions(IncidentCategory category, Department department) {
